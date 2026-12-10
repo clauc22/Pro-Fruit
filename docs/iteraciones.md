@@ -27,6 +27,7 @@ Los resultados de cada prueba están en [resultados.md](resultados.md).
 ## Extensión posterior a la versión final
 
 - **10-12-2026, multilenguaje:** se agregó un selector de idioma (español, inglés y francés) en la barra superior. El español sigue siendo el idioma por defecto y el contenido de los módulos no cambia, solo se traduce.
+- **10-12-2026, voz guiada:** se agregó lectura en voz alta de todas las pantallas (botón del altavoz), con pausa, repetición y dos velocidades. En español usa voz latinoamericana cuando el dispositivo la tiene. Falta probarla con trabajadores en terreno, sobre todo con ruido ambiente.
 
 ## Propuestas para la implementación 2027
 

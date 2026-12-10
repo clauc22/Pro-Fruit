@@ -24,6 +24,17 @@ Para compartir el prototipo ya en un idioma, agrega el parámetro `lang` al enla
 
 Las traducciones al inglés y al francés son una primera versión y conviene que las revise una persona hablante nativa, en especial los términos de la industria de la cereza.
 
+## Voz guiada
+
+El botón del altavoz, arriba a la derecha, activa una voz que lee en voz alta cada pantalla: títulos, textos, opciones del quiz (“Opción A: …”), la respuesta correcta o incorrecta y, al final, qué botón tocar para continuar. Al activarla aparece una barra con **Escuchar de nuevo**, **Pausar / Reanudar** y **Voz normal / Voz lenta**.
+
+- En español se prefiere una voz latinoamericana (es-CL, luego es-419, es-MX, es-US). Si el dispositivo solo tiene voz de España, se usa esa y se avisa con un mensaje.
+- La voz sigue el idioma elegido en la app (español, inglés o francés) y vuelve a leer la pantalla al cambiarlo.
+- La calidad y el acento dependen de las voces instaladas en el celular o el navegador. Si el dispositivo no tiene voz para el idioma, la app lo informa.
+- Si la voz estaba activada al recargar, espera el primer toque para hablar, porque los navegadores no permiten sonido automático.
+- Lo que se escribe en el campo del RUT nunca se lee en voz alta.
+- Se recuerda en el navegador solo si la voz está activada y su velocidad. Algunos navegadores usan voces en línea, por lo que el texto de la pantalla podría procesarse fuera del dispositivo; el RUT no se envía.
+
 ## Prototipos
 
 | Versión | Descripción | Enlace |
