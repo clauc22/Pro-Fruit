@@ -15,7 +15,7 @@ El proyecto partió con el nombre *Cuidemos nuestra fruta* y pasó a llamarse **
 
 ## Idiomas
 
-El prototipo está disponible en **español** (por defecto), **inglés** y **francés**. Se cambia con el botón del globo, arriba a la derecha, y la elección se recuerda en ese navegador.
+El prototipo está disponible en **español** (por defecto), **inglés** y **francés**. Se cambia con el botón de la bandera y el código del idioma (ES, EN, FR), arriba a la derecha, y la elección se recuerda en ese navegador.
 
 Para compartir el prototipo ya en un idioma, agrega el parámetro `lang` al enlace:
 
