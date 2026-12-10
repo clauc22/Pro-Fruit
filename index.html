@@ -150,6 +150,12 @@ details div{padding:0 16px 14px;color:var(--fg2);font-weight:600}
 .center{text-align:center}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media (prefers-contrast:more){:root{--line:#8A7F76}}
+.ib.lg{width:auto;min-width:48px;padding:0 10px;gap:4px}.ib.lg svg{width:20px;height:20px}.ib.lg .cd{font-weight:900;font-size:.75rem;letter-spacing:.04em;line-height:1}
+.langm{position:absolute;inset:0;z-index:8;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
+.lm-card{width:100%;background:var(--bg);border-radius:24px 24px 0 0;padding:18px 20px 24px;box-shadow:0 -8px 30px rgba(0,0,0,.25)}
+.lm-o{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;text-align:left;background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:10px 16px;margin:0 0 10px;font-weight:800;font-size:1.0625rem}
+.lm-o[aria-checked="true"]{border-color:var(--green);background:var(--green-bg);color:var(--green)}
+.lm-o svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
@@ -194,7 +200,8 @@ const I={
  medal:'<circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.5L7 21l5-3 5 3-1.5-7.5"/>',
  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5L16 9.5"/>',
  field:'<path d="M3 20h18M5 20V9M9 20V6M13 20V10M17 20V7"/><path d="M3 14c4-2 8-2 18 0"/>',
- user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+ globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'
 };
 const ic=(n,c)=>'<svg viewBox="0 0 24 24" aria-hidden="true"'+(c?' class="'+c+'"':'')+'>'+I[n]+'</svg>';
 
@@ -211,7 +218,7 @@ const SCENES={
  place:{alt:'Una cereza se apoya con suavidad en el recipiente.',svg:()=>SCENES.gentle.svg()}
 };
 const mark=(hole)=>'<svg class="mk" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 36C42 24 30 20 20 24 24 34 36 40 50 36Z" fill="var(--b-grn)"/><path d="M52 34C54 20 64 12 78 12 78 26 68 36 52 34Z" fill="var(--b-grn2)"/><circle cx="50" cy="66" r="30" fill="#fff"/><ellipse cx="52" cy="68" rx="11" ry="14" fill="'+hole+'"/></svg>';
-const sceneHTML=(k,photo,alt)=>{const s=SCENES[k];if(photo&&PHOTOS[photo])return '<div class="scene"><img src="'+PHOTOS[photo]+'" alt="'+(alt||s.alt)+'"></div>';return '<div class="scene"><svg viewBox="0 0 300 200" role="img" aria-label="'+s.alt+'">'+s.svg()+'</svg></div>'};
+const sceneHTML=(k,photo,alt)=>{const s=SCENES[k];if(photo&&PHOTOS[photo])return '<div class="scene"><img src="'+PHOTOS[photo]+'" alt="'+T(alt||s.alt)+'"></div>';return '<div class="scene"><svg viewBox="0 0 300 200" role="img" aria-label="'+T(s.alt)+'">'+s.svg()+'</svg></div>'};
 
 /* Módulos por puesto */
 const M={
@@ -272,63 +279,413 @@ const txt=(v)=>typeof v==='string'?v:v[S.role];
 const mods=()=>ROLES[S.role].mods;const doneL=()=>S.done[S.role];
 const nextMod=()=>mods().find(k=>!doneL().includes(k));
 
+/* ===== Idiomas (es / en / fr) ===== */
+const LANGS={es:'Español',en:'English',fr:'Français'};
+const ROWS=[
+["Menú principal","Main menu","Menu principal"],
+["Idioma","Language","Langue"],
+["Volver","Back","Retour"],
+["Sin señal","No signal","Pas de réseau"],
+["Idioma: {l}. Tocar para cambiar","Language: {l}. Tap to change","Langue : {l}. Touchez pour changer"],
+["Tamaño del texto: {t}. Tocar para cambiar","Text size: {t}. Tap to change","Taille du texte : {t}. Touchez pour changer"],
+["Modo oscuro","Dark mode","Mode sombre"],
+["Avance","Progress","Progression"],
+["Pro Fruit. Aprende, cuida, crece.","Pro Fruit. Learn, care, grow.","Pro Fruit. Apprenez, protégez, progressez."],
+["Escaneaste el QR de tu puesto","You scanned the QR code at your workstation","Vous avez scanné le code QR de votre poste"],
+["Instala Pro Fruit en tu celular","Install Pro Fruit on your phone","Installez Pro Fruit sur votre téléphone"],
+["Aprende en pocos minutos cómo cuidar la cereza durante tu turno.","Learn in a few minutes how to take care of cherries during your shift.","Apprenez en quelques minutes à prendre soin des cerises pendant votre service."],
+["Solo se usa una vez.","You only need to do this once.","Cette étape ne se fait qu'une fois."],
+["Después entras directo con tu RUT.","After that, you sign in directly with your RUT.","Ensuite, vous vous connectez directement avec votre RUT."],
+["Prototipo: la instalación está simulada.","Prototype: the installation is simulated.","Prototype : l'installation est simulée."],
+["Descargar la app","Download the app","Télécharger l'application"],
+["Usar en la web","Use on the web","Utiliser sur le web"],
+["Bienvenido/a a Pro Fruit","Welcome to Pro Fruit","Bienvenue sur Pro Fruit"],
+["Módulos cortos para cuidar la fruta que manipulas y entender el valor de tu trabajo.","Short modules to care for the fruit you handle and understand the value of your work.","De courts modules pour prendre soin des fruits que vous manipulez et comprendre la valeur de votre travail."],
+["Aprende","Learn","Apprenez"],
+["Módulos de 3 minutos","3-minute modules","Modules de 3 minutes"],
+["Cuida","Care","Protégez"],
+["La fruta, en cada gesto","The fruit, in every move","Les fruits, à chaque geste"],
+["Crece","Grow","Progressez"],
+["Mira tu avance a tu ritmo","See your progress at your own pace","Suivez votre progression à votre rythme"],
+["Comenzar","Start","Commencer"],
+["Tu privacidad","Your privacy","Votre vie privée"],
+["Tu información está cuidada","Your information is protected","Vos informations sont protégées"],
+["Solo se pide tu RUT","We only ask for your RUT","Seul votre RUT est demandé"],
+["Para saber que eres tú y guardar tu avance.","To know it is you and save your progress.","Pour savoir que c'est vous et enregistrer votre progression."],
+["Tu avance se ve en conjunto","Your progress is seen as a group","Votre progression est vue de façon globale"],
+["Tu supervisor y Calidad ven el avance del área. Nadie ve tus respuestas.","Your supervisor and Quality see the area's progress. No one sees your answers.","Votre superviseur et le service Qualité voient la progression de l'ensemble de la zone. Personne ne voit vos réponses."],
+["Sin ranking ni comparación","No rankings or comparisons","Ni classement ni comparaison"],
+["La app no te compara con otras personas ni te sanciona.","The app does not compare you with other people or penalize you.","L'application ne vous compare pas aux autres et ne vous sanctionne pas."],
+["Entiendo, continuar","I understand, continue","J'ai compris, continuer"],
+["Ingresa con tu RUT","Sign in with your RUT","Connectez-vous avec votre RUT"],
+["Escríbelo con el número verificador.","Type it with the check digit.","Saisissez-le avec le chiffre de contrôle."],
+["Tu RUT","Your RUT","Votre RUT"],
+["Con puntos y guion, o sin ellos.","With dots and a hyphen, or without them.","Avec points et tiret, ou sans."],
+["Revisa tu RUT: parece que falta un número o el verificador. Puedes intentarlo de nuevo o pedir ayuda.","Check your RUT: a digit or the check digit seems to be missing. You can try again or ask for help.","Vérifiez votre RUT : il semble manquer un chiffre ou le chiffre de contrôle. Vous pouvez réessayer ou demander de l'aide."],
+["Pedir ayuda","Ask for help","Demander de l'aide"],
+["Usar RUT de prueba","Use a test RUT","Utiliser un RUT de test"],
+["Entrar","Sign in","Entrer"],
+["¿Dónde trabajarás?","Where will you work?","Où allez-vous travailler ?"],
+["Así te mostramos los módulos y documentos de tu puesto.","This way we show you the modules and documents for your position.","Nous vous montrons ainsi les modules et les documents de votre poste."],
+["Puesto de trabajo","Job position","Poste de travail"],
+["Confirmar mi puesto","Confirm my position","Confirmer mon poste"],
+["Hola, bienvenido/a","Hello, welcome","Bonjour, bienvenue"],
+["Tu puesto · {n}","Your position · {n}","Votre poste · {n}"],
+["Cambiar","Change","Changer"],
+["Tus módulos de hoy","Your modules for today","Vos modules du jour"],
+["{d} de {t}","{d} of {t}","{d} sur {t}"],
+["Son {t} micro-aprendizajes de 3 minutos.","That is {t} micro-lessons of 3 minutes each.","Ce sont {t} micro-apprentissages de 3 minutes."],
+["¡Terminaste los {t} módulos! Mira tu insignia final.","You finished all {t} modules! Check out your final badge.","Vous avez terminé les {t} modules ! Découvrez votre badge final."],
+["Ver mi insignia","View my badge","Voir mon badge"],
+["Tus módulos","Your modules","Vos modules"],
+["Documentos de apoyo","Support documents","Documents de référence"],
+["Reglas, defectos y guías","Rules, defects and guides","Règles, défauts et guides"],
+["Sigue aquí","Continue here","Continuez ici"],
+["Empieza aquí","Start here","Commencez ici"],
+["3 pasos","3 steps","3 étapes"],
+["Completado","Completed","Terminé"],
+["Aprende en 3 minutos","Learn in 3 minutes","Apprenez en 3 minutes"],
+["Elige un módulo. Cada uno tiene 3 pasos y 3 preguntas.","Choose a module. Each one has 3 steps and 3 questions.","Choisissez un module. Chacun comporte 3 étapes et 3 questions."],
+["Módulos de {r}","{r} modules","Modules de {r}"],
+["Descargar para usar sin señal","Download for offline use","Télécharger pour utiliser hors connexion"],
+["Descargado en tu celular","Downloaded to your phone","Téléchargés sur votre téléphone"],
+["Se guardan en tu celular","Saved to your phone","Enregistrés sur votre téléphone"],
+["Descargado","Downloaded","Téléchargé"],
+["Paso {n} de 3","Step {n} of 3","Étape {n} sur 3"],
+["Anterior","Previous","Précédent"],
+["A la pregunta","To the question","Vers la question"],
+["Siguiente","Next","Suivant"],
+["Este módulo no está descargado. Cuando tengas señal, toca «Descargar para usar sin señal» y podrás abrirlo aquí.","This module is not downloaded. When you have a signal, tap “Download for offline use” and you will be able to open it here.","Ce module n'est pas téléchargé. Quand vous aurez du réseau, touchez « Télécharger pour utiliser hors connexion » et vous pourrez l'ouvrir ici."],
+["Ir a Módulos","Go to Modules","Aller aux Modules"],
+["Pregunta {n} de 3","Question {n} of 3","Question {n} sur 3"],
+["Respuestas","Answers","Réponses"],
+["Terminar","Finish","Terminer"],
+["Siguiente pregunta","Next question","Question suivante"],
+["¡Módulo completado!","Module completed!","Module terminé !"],
+["Terminaste «{m}».","You finished “{m}”.","Vous avez terminé « {m} »."],
+["Tu día","Your day","Votre journée"],
+["¡Completaste todos tus módulos de hoy!","You completed all of today's modules!","Vous avez terminé tous vos modules du jour !"],
+["Vas muy bien. Sigue con el siguiente módulo.","You're doing great. Keep going with the next module.","Vous progressez très bien. Passez au module suivant."],
+["SIGUIENTE MÓDULO","NEXT MODULE","MODULE SUIVANT"],
+["Ver mi ruta","View my path","Voir mon parcours"],
+["Volver al inicio","Back to home","Retour à l'accueil"],
+["Ver mi insignia final","View my final badge","Voir mon badge final"],
+["Para consultar cuando lo necesites.","To check whenever you need them.","À consulter quand vous en avez besoin."],
+["Descargado:","Downloaded:","Téléchargé :"],
+["Descargar:","Download:","Télécharger :"],
+["Descarga los que más uses para verlos sin señal.","Download the ones you use most to view them offline.","Téléchargez ceux que vous utilisez le plus pour les consulter hors connexion."],
+["Este documento no está descargado. Descárgalo cuando tengas señal para verlo aquí.","This document is not downloaded. Download it when you have a signal to view it here.","Ce document n'est pas téléchargé. Téléchargez-le quand vous avez du réseau pour le consulter ici."],
+["Volver a Documentos","Back to Documents","Retour aux Documents"],
+["Descargado · disponible sin señal","Downloaded · available offline","Téléchargé · disponible hors connexion"],
+["Puntos clave","Key points","Points clés"],
+["Toma la fruta con las yemas de los dedos.","Hold the fruit with your fingertips.","Prenez le fruit du bout des doigts."],
+["Apóyala con suavidad, sin soltarla desde alto.","Set it down gently, without dropping it from a height.","Posez-le doucement, sans le lâcher de haut."],
+["Deja aparte la fruta golpeada o caída.","Set aside any fruit that is bruised or has fallen.","Mettez de côté les fruits abîmés ou tombés."],
+["Ante la duda, pregunta a tu supervisor.","When in doubt, ask your supervisor.","En cas de doute, demandez à votre superviseur."],
+["Texto de ejemplo del prototipo. El documento oficial lo entrega Garcés Fruit.","Sample text for the prototype. The official document is provided by Garcés Fruit.","Texte d'exemple du prototype. Le document officiel est fourni par Garcés Fruit."],
+["Descargar para ver sin señal","Download to view offline","Télécharger pour consulter hors connexion"],
+["Insignias","Badges","Badges"],
+["Historial","History","Historique"],
+["Lograda","Earned","Obtenu"],
+["Por lograr","To earn","À obtenir"],
+["Guardián de la cereza","Cherry Guardian","Gardien de la cerise"],
+["¡La lograste! Cuidas la fruta en cada gesto.","You earned it! You care for the fruit in every move.","Vous l'avez obtenu ! Vous prenez soin des fruits à chaque geste."],
+["Se logra al terminar los {t} módulos","Earned by finishing all {t} modules","S'obtient en terminant les {t} modules"],
+["Hoy · {h}","Today · {h}","Aujourd'hui · {h}"],
+["Aún no terminas módulos. Cuando termines uno, aparecerá aquí.","You haven't finished any modules yet. When you finish one, it will appear here.","Vous n'avez pas encore terminé de module. Quand vous en terminerez un, il apparaîtra ici."],
+["Solo tú ves tus respuestas. Tu supervisor y Calidad ven el avance del área en conjunto.","Only you see your answers. Your supervisor and Quality see the area's overall progress.","Vous seul voyez vos réponses. Votre superviseur et le service Qualité voient la progression de l'ensemble de la zone."],
+["Tu ruta","Your path","Votre parcours"],
+["Módulos completados","Modules completed","Modules terminés"],
+["¿Necesitas ayuda?","Need help?","Besoin d'aide ?"],
+["Respuestas rápidas.","Quick answers.","Réponses rapides."],
+["Pregunta a tu supervisor","Ask your supervisor","Demandez à votre superviseur"],
+["Él puede ayudarte con la app en tu puesto.","Your supervisor can help you with the app at your workstation.","Votre superviseur peut vous aider avec l'application à votre poste."],
+["Opciones de prueba","Test options","Options de test"],
+["Simular que no hay señal","Simulate no signal","Simuler l'absence de réseau"],
+["Activado","On","Activé"],
+["Desactivado","Off","Désactivé"],
+["Reiniciar la prueba","Restart the test","Redémarrer le test"],
+["Vuelve al inicio","Return to the start","Retour au début"],
+["Texto {t}","Text: {t}","Texte : {t}"],
+["Elige tu puesto para continuar.","Choose your position to continue.","Choisissez votre poste pour continuer."],
+["¡Correcto!","Correct!","Correct !"],
+["Casi.","Almost.","Presque."],
+["Prueba con otra respuesta.","Try another answer.","Essayez une autre réponse."],
+["Necesitas señal para descargar","You need a signal to download","Vous avez besoin de réseau pour télécharger"],
+["Módulos descargados","Modules downloaded","Modules téléchargés"],
+["Documento descargado","Document downloaded","Document téléchargé"],
+["Sin señal (simulado)","No signal (simulated)","Pas de réseau (simulé)"],
+["Con señal","Back online","Réseau rétabli"],
+["Pitting: ¿Qué es y cómo evitarlo?","Pitting: What is it and how to avoid it?","Pitting : qu'est-ce que c'est et comment l'éviter ?"],
+["3 min","3 min","3 min"],
+["¿Qué es el Pitting?","What is Pitting?","Qu'est-ce que le Pitting ?"],
+["El Pitting es un daño que se manifiesta como pequeñas depresiones o hundimientos en la superficie de la cereza. Estas marcas afectan la apariencia y calidad comercial de la fruta.","Pitting is a type of damage that shows up as small depressions or dents on the surface of the cherry. These marks affect the appearance and commercial quality of the fruit.","Le Pitting est un dommage qui se manifeste par de petites dépressions ou des creux à la surface de la cerise. Ces marques nuisent à l'apparence et à la qualité commerciale du fruit."],
+["Cerezas rojas con pequeñas depresiones y hundimientos en la piel.","Red cherries with small depressions and dents in the skin.","Cerises rouges présentant de petites dépressions et des creux sur la peau."],
+["¿Qué causa el Pitting?","What causes Pitting?","Qu'est-ce qui cause le Pitting ?"],
+["Este daño puede producirse por golpes, impactos o presiones sobre la fruta durante su cosecha, manipulación y traslado. Algunas acciones que pueden provocarlo son:","This damage can occur from knocks, impacts or pressure on the fruit during harvest, handling and transport. Some actions that can cause it are:","Ce dommage peut être causé par des chocs, des impacts ou des pressions sur le fruit pendant la récolte, la manipulation et le transport. Voici quelques actions qui peuvent le provoquer :"],
+["Dejar caer las cerezas.","Dropping the cherries.","Laisser tomber les cerises."],
+["Golpear los recipientes.","Knocking the containers.","Cogner les contenants."],
+["Presionar la fruta durante su manipulación.","Pressing the fruit while handling it.","Presser le fruit pendant la manipulation."],
+["Manos sostienen un balde lleno de cerezas durante la cosecha.","Hands hold a bucket full of cherries during harvest.","Des mains tiennent un seau plein de cerises pendant la récolte."],
+["¿Cómo evitar el Pitting?","How to avoid Pitting?","Comment éviter le Pitting ?"],
+["Para prevenir este daño debemos:","To prevent this damage we must:","Pour prévenir ce dommage, nous devons :"],
+["Manipular las cerezas suavemente.","Handle the cherries gently.","Manipuler les cerises avec douceur."],
+["Evitar golpes y presiones.","Avoid knocks and pressure.","Éviter les chocs et les pressions."],
+["Depositar cuidadosamente la fruta en los recipientes.","Place the fruit carefully in the containers.","Déposer délicatement les fruits dans les contenants."],
+["Evitar caídas durante el traslado.","Avoid drops during transport.","Éviter les chutes pendant le transport."],
+["Manos recogen cerezas de un árbol y las llevan a un balde azul.","Hands pick cherries from a tree and put them in a blue bucket.","Des mains cueillent des cerises sur un arbre et les mettent dans un seau bleu."],
+["¿Cómo se manifiesta el Pitting en la cereza?","How does Pitting show up on the cherry?","Comment le Pitting se manifeste-t-il sur la cerise ?"],
+["Como una mancha blanca en el cabito","As a white spot on the stem","Comme une tache blanche sur le pédoncule"],
+["No. El Pitting se ve como pequeñas depresiones en la superficie.","No. Pitting looks like small depressions on the surface.","Non. Le Pitting se voit sous forme de petites dépressions à la surface."],
+["Como pequeñas depresiones o hundimientos en la superficie","As small depressions or dents on the surface","Comme de petites dépressions ou des creux à la surface"],
+["Son marcas hundidas que afectan la apariencia y la calidad comercial.","These are sunken marks that affect the appearance and commercial quality.","Ce sont des marques enfoncées qui nuisent à l'apparence et à la qualité commerciale."],
+["Como una cereza más pequeña que las demás","As a cherry smaller than the others","Comme une cerise plus petite que les autres"],
+["No. El tamaño no tiene relación con el Pitting.","No. Size has nothing to do with Pitting.","Non. La taille n'a aucun rapport avec le Pitting."],
+["¿Qué acciones pueden provocar Pitting?","What actions can cause Pitting?","Quelles actions peuvent provoquer le Pitting ?"],
+["Usar recipientes limpios","Using clean containers","Utiliser des contenants propres"],
+["No. Un recipiente limpio no daña la fruta.","No. A clean container does not damage the fruit.","Non. Un contenant propre n'abîme pas les fruits."],
+["Cosechar solo en la mañana","Harvesting only in the morning","Récolter uniquement le matin"],
+["No. El horario no provoca el Pitting.","No. The time of day does not cause Pitting.","Non. L'horaire ne provoque pas le Pitting."],
+["Dejar caer las cerezas, golpear los recipientes y presionar la fruta","Dropping the cherries, knocking the containers and pressing the fruit","Laisser tomber les cerises, cogner les contenants et presser les fruits"],
+["Los golpes, impactos y presiones provocan el Pitting.","Knocks, impacts and pressure cause Pitting.","Les chocs, les impacts et les pressions provoquent le Pitting."],
+["¿Qué debemos hacer para evitar el Pitting?","What should we do to avoid Pitting?","Que devons-nous faire pour éviter le Pitting ?"],
+["Manipular suavemente y depositar con cuidado la fruta en los recipientes","Handling gently and placing the fruit carefully in the containers","Manipuler avec douceur et déposer délicatement les fruits dans les contenants"],
+["Un gesto suave evita golpes y presiones.","A gentle touch avoids knocks and pressure.","Un geste doux évite les chocs et les pressions."],
+["Apretar las cerezas para que no se caigan","Squeezing the cherries so they don't fall","Serrer les cerises pour qu'elles ne tombent pas"],
+["No. Apretar la fruta es una de las causas del Pitting.","No. Squeezing the fruit is one of the causes of Pitting.","Non. Serrer les fruits est l'une des causes du Pitting."],
+["Llenar el recipiente lo más posible","Filling the container as much as possible","Remplir le contenant au maximum"],
+["No. Sobrecargar el recipiente presiona la fruta.","No. Overfilling the container presses on the fruit.","Non. Trop remplir le contenant écrase les fruits."],
+["Machucón: ¿Qué es y cómo evitarlo?","Bruising: What is it and how to avoid it?","Meurtrissure : qu'est-ce que c'est et comment l'éviter ?"],
+["¿Qué es un machucón?","What is a bruise?","Qu'est-ce qu'une meurtrissure ?"],
+["El machucón es un daño que afecta la pulpa de la cereza. Se caracteriza por zonas blandas u oscurecidas en el interior de la fruta, producto de golpes o presiones.","A bruise is damage that affects the flesh of the cherry. It is characterized by soft or darkened areas inside the fruit, caused by knocks or pressure.","Une meurtrissure est un dommage qui touche la chair de la cerise. Elle se caractérise par des zones molles ou assombries à l'intérieur du fruit, causées par des chocs ou des pressions."],
+["Cereza abierta con la pulpa blanda y oscura por un golpe.","Cherry cut open, with soft, dark flesh from a knock.","Cerise ouverte à la chair molle et sombre à la suite d'un choc."],
+["¿Qué causa los machucones?","What causes bruises?","Qu'est-ce qui cause les meurtrissures ?"],
+["Los machucones pueden producirse cuando la fruta recibe golpes, presión o compresión durante su manipulación. Algunas situaciones que debemos evitar son:","Bruises can occur when the fruit takes knocks, pressure or compression while being handled. Some situations we must avoid are:","Les meurtrissures peuvent se produire lorsque le fruit subit des chocs, une pression ou une compression pendant la manipulation. Voici quelques situations à éviter :"],
+["Apretar las cerezas al manipularlas.","Squeezing the cherries while handling them.","Serrer les cerises en les manipulant."],
+["Sobrecargar los recipientes.","Overfilling the containers.","Trop remplir les contenants."],
+["Dejar caer o lanzar la fruta.","Dropping or throwing the fruit.","Laisser tomber ou lancer les fruits."],
+["Golpear los recipientes durante su traslado.","Knocking the containers during transport.","Cogner les contenants pendant le transport."],
+["Balde lleno de cerezas con una bolsa blanca.","Bucket full of cherries with a white bag.","Seau plein de cerises avec un sac blanc."],
+["¿Cómo evitar los machucones?","How to avoid bruises?","Comment éviter les meurtrissures ?"],
+["Para proteger la pulpa de la cereza debemos:","To protect the flesh of the cherry we must:","Pour protéger la chair de la cerise, nous devons :"],
+["Manipular la fruta con delicadeza.","Handle the fruit with care.","Manipuler les fruits avec délicatesse."],
+["Evitar apretarla o comprimirla.","Avoid squeezing or compressing it.","Éviter de les serrer ou de les comprimer."],
+["No sobrecargar los recipientes.","Not overfill the containers.","Ne pas trop remplir les contenants."],
+["Evitar golpes y caídas durante el traslado.","Avoid knocks and drops during transport.","Éviter les chocs et les chutes pendant le transport."],
+["Manos toman cerezas desde una bandeja metálica.","Hands take cherries from a metal tray.","Des mains prennent des cerises dans un plateau métallique."],
+["¿Qué parte de la cereza se ve afectada por un machucón?","Which part of the cherry is affected by a bruise?","Quelle partie de la cerise est touchée par une meurtrissure ?"],
+["Solo el cabito","Only the stem","Seulement le pédoncule"],
+["No. El machucón afecta la pulpa.","No. A bruise affects the flesh.","Non. La meurtrissure touche la chair."],
+["La pulpa, con zonas blandas u oscurecidas en el interior","The flesh, with soft or darkened areas inside","La chair, avec des zones molles ou assombries à l'intérieur"],
+["El machucón daña la pulpa por golpes o presiones.","A bruise damages the flesh through knocks or pressure.","La meurtrissure abîme la chair à cause de chocs ou de pressions."],
+["Solo la piel, sin afectar el interior","Only the skin, without affecting the inside","Seulement la peau, sans toucher l'intérieur"],
+["No. El daño está en el interior de la fruta.","No. The damage is inside the fruit.","Non. Le dommage se trouve à l'intérieur du fruit."],
+["¿Qué situaciones pueden provocar machucones?","What situations can cause bruises?","Quelles situations peuvent provoquer des meurtrissures ?"],
+["Manipular la fruta con delicadeza","Handling the fruit with care","Manipuler les fruits avec délicatesse"],
+["No. Manipular con delicadeza los evita.","No. Handling with care avoids them.","Non. Une manipulation délicate les évite."],
+["Apretar las cerezas, sobrecargar los recipientes y dejar caer o lanzar la fruta","Squeezing the cherries, overfilling the containers and dropping or throwing the fruit","Serrer les cerises, trop remplir les contenants et laisser tomber ou lancer les fruits"],
+["Golpes, presión y compresión provocan machucones.","Knocks, pressure and compression cause bruises.","Les chocs, la pression et la compression provoquent des meurtrissures."],
+["Depositar la fruta con cuidado","Placing the fruit carefully","Déposer les fruits avec soin"],
+["No. Depositar con cuidado protege la fruta.","No. Placing it carefully protects the fruit.","Non. Les déposer avec soin protège les fruits."],
+["¿Cómo podemos prevenir los machucones?","How can we prevent bruises?","Comment pouvons-nous prévenir les meurtrissures ?"],
+["Lanzando la fruta al recipiente para trabajar más rápido","Throwing the fruit into the container to work faster","En lançant les fruits dans le contenant pour travailler plus vite"],
+["No. Lanzar la fruta provoca machucones.","No. Throwing the fruit causes bruises.","Non. Lancer les fruits provoque des meurtrissures."],
+["Poniendo más fruta en cada recipiente","Putting more fruit in each container","En mettant plus de fruits dans chaque contenant"],
+["No. Sobrecargar los recipientes comprime la fruta.","No. Overfilling the containers compresses the fruit.","Non. Trop remplir les contenants comprime les fruits."],
+["Evitando apretar o comprimir la fruta y sin sobrecargar los recipientes","Avoiding squeezing or compressing the fruit and not overfilling the containers","En évitant de serrer ou de comprimer les fruits et sans trop remplir les contenants"],
+["Así se protege la pulpa de la cereza.","That is how the flesh of the cherry is protected.","C'est ainsi que l'on protège la chair de la cerise."],
+["¿Cómo cosechar correctamente la cereza?","How to harvest cherries correctly?","Comment récolter correctement les cerises ?"],
+["¿Cuándo y qué debemos cosechar?","When and what should we harvest?","Quand et que devons-nous récolter ?"],
+["La cosecha debe realizarse siguiendo las indicaciones de madurez y selección establecidas para cada variedad y sector.","Harvesting must follow the ripeness and selection guidelines set for each variety and sector.","La récolte doit suivre les indications de maturité et de sélection établies pour chaque variété et chaque secteur."],
+["Es importante identificar la fruta que cumple con las condiciones de cosecha y evitar recolectar cerezas dañadas o que no cumplen los criterios establecidos.","It is important to identify the fruit that meets the harvest conditions and to avoid picking damaged cherries or those that do not meet the established criteria.","Il est important d'identifier les fruits qui remplissent les conditions de récolte et d'éviter de cueillir des cerises abîmées ou qui ne répondent pas aux critères établis."],
+["Cerezas maduras de color rojo oscuro en la rama, listas para cosechar.","Ripe, dark red cherries on the branch, ready to harvest.","Cerises mûres, d'un rouge foncé, sur la branche, prêtes à être récoltées."],
+["¿Cómo cosechar correctamente?","How to harvest correctly?","Comment récolter correctement ?"],
+["Para cuidar la fruta durante la recolección debemos:","To take care of the fruit during picking we must:","Pour prendre soin des fruits pendant la cueillette, nous devons :"],
+["Retirar las cerezas cuidadosamente, siguiendo la técnica indicada.","Remove the cherries carefully, following the indicated technique.","Détacher les cerises avec soin, selon la technique indiquée."],
+["Evitar tirar, apretar o dañar la fruta.","Avoid pulling, squeezing or damaging the fruit.","Éviter de tirer, de serrer ou d'abîmer les fruits."],
+["Procurar conservar el pedicelo según las instrucciones de cosecha.","Try to keep the pedicel attached, following the harvest instructions.","Veiller à conserver le pédicelle selon les instructions de récolte."],
+["Depositar suavemente las cerezas en el recipiente.","Place the cherries gently in the container.","Déposer doucement les cerises dans le contenant."],
+["Una mano toma la cereza por el cabito con las yemas de los dedos.","A hand takes the cherry by the stem with the fingertips.","Une main prend la cerise par le pédoncule du bout des doigts."],
+["¿Qué cuidados debemos tener durante la cosecha?","What care must we take during harvest?","Quelles précautions devons-nous prendre pendant la récolte ?"],
+["Durante la jornada es importante:","During the workday it is important to:","Pendant la journée, il est important de :"],
+["Utilizar correctamente los recipientes de cosecha.","Use the harvest containers correctly.","Utiliser correctement les contenants de récolte."],
+["No sobrecargarlos.","Not overfill them.","Ne pas les trop remplir."],
+["Evitar golpes y caídas de fruta.","Avoid knocks and falling fruit.","Éviter les chocs et les chutes de fruits."],
+["Mantener los recipientes limpios.","Keep the containers clean.","Garder les contenants propres."],
+["Seguir las indicaciones de traslado y entrega de la fruta.","Follow the instructions for transporting and handing over the fruit.","Suivre les instructions de transport et de remise des fruits."],
+["Cosecheros con baldes azules entre los árboles del huerto.","Pickers with blue buckets among the orchard trees.","Des cueilleurs avec des seaux bleus entre les arbres du verger."],
+["¿Qué debemos considerar antes de comenzar a cosechar?","What should we consider before starting to harvest?","Que devons-nous prendre en compte avant de commencer à récolter ?"],
+["Cosechar toda la fruta, aunque esté dañada","Harvesting all the fruit, even if it is damaged","Récolter tous les fruits, même abîmés"],
+["No. Hay que evitar recolectar cerezas dañadas.","No. Picking damaged cherries must be avoided.","Non. Il faut éviter de cueillir des cerises abîmées."],
+["Las indicaciones de madurez y selección de cada variedad y sector","The ripeness and selection guidelines for each variety and sector","Les indications de maturité et de sélection de chaque variété et de chaque secteur"],
+["La cosecha sigue los criterios establecidos para cada variedad y sector.","Harvesting follows the criteria established for each variety and sector.","La récolte suit les critères établis pour chaque variété et chaque secteur."],
+["Elegir la fruta más grande sin importar su madurez","Choosing the biggest fruit regardless of how ripe it is","Choisir les plus gros fruits sans tenir compte de leur maturité"],
+["No. Se siguen las indicaciones de madurez y selección.","No. The ripeness and selection guidelines must be followed.","Non. Il faut suivre les indications de maturité et de sélection."],
+["¿Cómo debemos retirar y depositar las cerezas?","How should we remove and place the cherries?","Comment devons-nous détacher et déposer les cerises ?"],
+["Tirando del fruto y soltándolas en el recipiente","Pulling the fruit and dropping it into the container","En tirant sur le fruit et en le laissant tomber dans le contenant"],
+["No. Hay que evitar tirar, apretar o dañar la fruta.","No. Pulling, squeezing or damaging the fruit must be avoided.","Non. Il faut éviter de tirer, de serrer ou d'abîmer les fruits."],
+["Apretándolas para sacarlas más rápido","Squeezing them to get them off faster","En les serrant pour les détacher plus vite"],
+["No. Apretar daña la fruta.","No. Squeezing damages the fruit.","Non. Serrer abîme les fruits."],
+["Cuidadosamente, con la técnica indicada, y depositándolas suavemente en el recipiente","Carefully, with the indicated technique, and placing them gently in the container","Avec soin, selon la technique indiquée, en les déposant doucement dans le contenant"],
+["Así se cuida la fruta durante la recolección.","That is how the fruit is cared for during picking.","C'est ainsi que l'on prend soin des fruits pendant la cueillette."],
+["¿Qué cuidados debemos tener con la fruta durante la cosecha?","What care should we take of the fruit during harvest?","Quelles précautions devons-nous prendre avec les fruits pendant la récolte ?"],
+["No sobrecargar los recipientes, evitar golpes y caídas, y mantenerlos limpios","Not overfilling the containers, avoiding knocks and drops, and keeping them clean","Ne pas trop remplir les contenants, éviter les chocs et les chutes, et les garder propres"],
+["Son cuidados que protegen la fruta durante la jornada.","These are precautions that protect the fruit throughout the workday.","Ce sont des précautions qui protègent les fruits tout au long de la journée."],
+["Llenar los recipientes al máximo","Filling the containers to the brim","Remplir les contenants à ras bord"],
+["No. Hay que evitar sobrecargarlos.","No. Overfilling them must be avoided.","Non. Il faut éviter de trop les remplir."],
+["Golpear el recipiente para que la fruta se acomode","Knocking the container so the fruit settles","Cogner le contenant pour que les fruits se tassent"],
+["No. Hay que evitar los golpes.","No. Knocks must be avoided.","Non. Il faut éviter les chocs."],
+["Packing: ¿Cómo manipular correctamente la cereza?","Packing: How to handle cherries correctly?","Packing : comment manipuler correctement les cerises ?"],
+["¿Por qué es importante manipular correctamente la fruta?","Why is it important to handle the fruit correctly?","Pourquoi est-il important de bien manipuler les fruits ?"],
+["El packing es una etapa fundamental para conservar la calidad de las cerezas antes de su despacho.","Packing is a key stage for maintaining the quality of the cherries before dispatch.","Le packing est une étape essentielle pour préserver la qualité des cerises avant leur expédition."],
+["Durante el proceso, la fruta pasa por diferentes etapas de selección, clasificación y embalaje. Una manipulación inadecuada puede provocar daños que afectan su condición y presentación.","During the process, the fruit goes through different stages of selection, sorting and packaging. Improper handling can cause damage that affects its condition and presentation.","Pendant le processus, les fruits passent par différentes étapes de sélection, de tri et d'emballage. Une mauvaise manipulation peut provoquer des dommages qui nuisent à leur état et à leur présentation."],
+["Caja con cerezas junto a la línea de proceso en la planta.","A box of cherries next to the process line at the plant.","Une caisse de cerises à côté de la ligne de traitement dans l'usine."],
+["¿Qué debemos evitar durante el packing?","What should we avoid during packing?","Que devons-nous éviter pendant le packing ?"],
+["Para proteger la fruta debemos evitar:","To protect the fruit we must avoid:","Pour protéger les fruits, nous devons éviter de :"],
+["Apretar o presionar las cerezas.","Squeezing or pressing the cherries.","Serrer ou presser les cerises."],
+["Provocar golpes o caídas.","Causing knocks or drops.","Provoquer des chocs ou des chutes."],
+["Acumular demasiada fruta en un mismo espacio.","Piling too much fruit in the same space.","Accumuler trop de fruits au même endroit."],
+["Manipular bruscamente los recipientes.","Handling the containers roughly.","Manipuler brutalement les contenants."],
+["Permitir acumulaciones de fruta en las líneas de proceso.","Allowing fruit to build up on the process lines.","Laisser les fruits s'accumuler sur les lignes de traitement."],
+["Manos con guantes seleccionan cerezas sobre la cinta de la línea.","Gloved hands sort cherries on the line belt.","Des mains gantées trient des cerises sur le tapis de la ligne."],
+["¿Cómo manipular correctamente la fruta?","How to handle the fruit correctly?","Comment manipuler correctement les fruits ?"],
+["Durante el packing debemos:","During packing we must:","Pendant le packing, nous devons :"],
+["Manipular las cerezas con suavidad.","Handle the cherries gently.","Manipuler les cerises avec douceur."],
+["Evitar golpes y presiones innecesarias.","Avoid unnecessary knocks and pressure.","Éviter les chocs et les pressions inutiles."],
+["Respetar las indicaciones de cada etapa del proceso.","Follow the instructions for each stage of the process.","Respecter les instructions de chaque étape du processus."],
+["Mantener el área de trabajo ordenada.","Keep the work area tidy.","Garder la zone de travail en ordre."],
+["Informar oportunamente cualquier problema que pueda dañar la fruta.","Promptly report any problem that could damage the fruit.","Signaler rapidement tout problème pouvant abîmer les fruits."],
+["Trabajadora con guantes selecciona cerezas en la línea de packing.","A worker wearing gloves sorts cherries on the packing line.","Une ouvrière gantée trie des cerises sur la ligne de packing."],
+["¿Por qué es importante manipular correctamente las cerezas en el packing?","Why is it important to handle cherries correctly in packing?","Pourquoi est-il important de bien manipuler les cerises pendant le packing ?"],
+["Porque en el packing la fruta ya no puede dañarse","Because in packing the fruit can no longer be damaged","Parce qu'au packing les fruits ne peuvent plus être abîmés"],
+["No. Una manipulación inadecuada puede provocar daños.","No. Improper handling can cause damage.","Non. Une mauvaise manipulation peut provoquer des dommages."],
+["Porque solo importa la velocidad de la línea","Because only line speed matters","Parce que seule la vitesse de la ligne compte"],
+["No. Importa conservar la calidad de la fruta.","No. What matters is maintaining the quality of the fruit.","Non. Ce qui compte, c'est de préserver la qualité des fruits."],
+["Porque una manipulación inadecuada puede dañar la fruta y afectar su condición y presentación","Because improper handling can damage the fruit and affect its condition and presentation","Parce qu'une mauvaise manipulation peut abîmer les fruits et nuire à leur état et à leur présentation"],
+["El packing es fundamental para conservar la calidad antes del despacho.","Packing is key to maintaining quality before dispatch.","Le packing est essentiel pour préserver la qualité avant l'expédition."],
+["¿Qué acciones debemos evitar durante el proceso?","What actions should we avoid during the process?","Quelles actions devons-nous éviter pendant le processus ?"],
+["Apretar la fruta, provocar golpes o caídas y acumular fruta en las líneas","Squeezing the fruit, causing knocks or drops, and letting fruit pile up on the lines","Serrer les fruits, provoquer des chocs ou des chutes et laisser les fruits s'accumuler sur les lignes"],
+["Son acciones que dañan la fruta durante el packing.","These are actions that damage the fruit during packing.","Ce sont des actions qui abîment les fruits pendant le packing."],
+["Respetar las indicaciones de cada etapa","Following the instructions for each stage","Respecter les instructions de chaque étape"],
+["No. Respetarlas es parte de la manipulación correcta.","No. Following them is part of correct handling.","Non. Les respecter fait partie d'une bonne manipulation."],
+["Mantener el área de trabajo ordenada","Keeping the work area tidy","Garder la zone de travail en ordre"],
+["No. Un área ordenada ayuda a proteger la fruta.","No. A tidy area helps protect the fruit.","Non. Une zone en ordre aide à protéger les fruits."],
+["¿Cómo debemos manipular la fruta para proteger su calidad?","How should we handle the fruit to protect its quality?","Comment devons-nous manipuler les fruits pour protéger leur qualité ?"],
+["Rápido, aunque se golpee la fruta","Quickly, even if the fruit gets knocked","Rapidement, même si les fruits sont cognés"],
+["No. Hay que evitar golpes y presiones.","No. Knocks and pressure must be avoided.","Non. Il faut éviter les chocs et les pressions."],
+["Sin avisar si algo puede dañar la fruta","Without reporting it if something could damage the fruit","Sans signaler quoi que ce soit qui pourrait abîmer les fruits"],
+["No. Hay que informar oportunamente cualquier problema.","No. Any problem must be reported promptly.","Non. Tout problème doit être signalé rapidement."],
+["Con suavidad, evitando golpes y presiones, e informando oportunamente cualquier problema","Gently, avoiding knocks and pressure, and promptly reporting any problem","Avec douceur, en évitant les chocs et les pressions, et en signalant rapidement tout problème"],
+["Así se protege la calidad de la fruta.","That is how the quality of the fruit is protected.","C'est ainsi que l'on protège la qualité des fruits."],
+["Cosecha","Harvest","Récolte"],
+["Trabajo en el campo","Work in the field","Travail aux champs"],
+["Reglas de cosecha","Harvest rules","Règles de récolte"],
+["PDF · 2 páginas","PDF · 2 pages","PDF · 2 pages"],
+["Guía de calidad: daños en la cereza","Quality guide: cherry damage","Guide qualité : dommages sur la cerise"],
+["PDF · 3 páginas","PDF · 3 pages","PDF · 3 pages"],
+["Packing","Packing","Packing"],
+["Trabajo en la planta","Work in the plant","Travail à l'usine"],
+["Reglas de la línea de proceso","Process line rules","Règles de la ligne de traitement"],
+["Reglas de defectos por variedad","Defect rules by variety","Règles sur les défauts par variété"],
+["PDF · 4 páginas","PDF · 4 pages","PDF · 4 pages"],
+["No puedo ingresar con mi RUT","I can't sign in with my RUT","Je n'arrive pas à me connecter avec mon RUT"],
+["Revisa que esté completo, con el número verificador (por ejemplo 12.345.678-5). Si sigue sin funcionar, pide ayuda a tu supervisor.","Check that it is complete, with the check digit (for example 12.345.678-5). If it still doesn't work, ask your supervisor for help.","Vérifiez qu'il est complet, avec le chiffre de contrôle (par exemple 12.345.678-5). Si cela ne fonctionne toujours pas, demandez de l'aide à votre superviseur."],
+["¿Cómo cambio el tamaño del texto?","How do I change the text size?","Comment changer la taille du texte ?"],
+["Toca el botón «Aa» arriba a la derecha. Tiene tres tamaños: normal, grande y muy grande.","Tap the “Aa” button at the top right. It has three sizes: normal, large and extra large.","Touchez le bouton « Aa » en haut à droite. Il propose trois tailles : normal, grand et très grand."],
+["¿Cómo uso modo oscuro?","How do I use dark mode?","Comment utiliser le mode sombre ?"],
+["Toca el botón de la luna o el sol arriba a la derecha. Sirve cuando hay poca luz.","Tap the moon or sun button at the top right. It helps when there is little light.","Touchez le bouton en forme de lune ou de soleil en haut à droite. Il est utile quand il y a peu de lumière."],
+["¿Cómo uso la app sin señal?","How do I use the app offline?","Comment utiliser l'application hors connexion ?"],
+["Con señal, toca «Descargar para usar sin señal» en Módulos. Después puedes abrirlos sin conexión.","With a signal, tap “Download for offline use” in Modules. After that you can open them without a connection.","Avec du réseau, touchez « Télécharger pour utiliser hors connexion » dans Modules. Ensuite, vous pourrez les ouvrir sans connexion."],
+["¿Quién ve mi avance?","Who sees my progress?","Qui voit ma progression ?"],
+["Tu supervisor y Calidad ven el avance del área en conjunto. Nadie ve tus respuestas ni te compara con otras personas.","Your supervisor and Quality see the area's overall progress. No one sees your answers or compares you with other people.","Votre superviseur et le service Qualité voient la progression de l'ensemble de la zone. Personne ne voit vos réponses ni ne vous compare aux autres."],
+["Dos cerezas; una tiene pequeñas marcas hundidas en la piel.","Two cherries; one has small dents in the skin.","Deux cerises ; l'une présente de petits creux sur la peau."],
+["Dos dedos aprietan una cereza por los lados: la presión deja marcas.","Two fingers squeeze a cherry from the sides: the pressure leaves marks.","Deux doigts serrent une cerise par les côtés : la pression laisse des marques."],
+["Una cereza se apoya con suavidad sobre la bandeja.","A cherry rests gently on the tray.","Une cerise est posée doucement sur le plateau."],
+["Una cereza con una zona oscura: es un machucón bajo la piel.","A cherry with a dark area: it is a bruise under the skin.","Une cerise avec une zone sombre : c'est une meurtrissure sous la peau."],
+["Una cereza cae desde arriba hacia el suelo.","A cherry falls from above to the ground.","Une cerise tombe d'en haut vers le sol."],
+["Cerezas buenas en la bandeja y una cereza caída que se deja aparte.","Good cherries on the tray and a fallen cherry set apart.","De bonnes cerises sur le plateau et une cerise tombée mise à part."],
+["Dos dedos sostienen una cereza por el cabito.","Two fingers hold a cherry by the stem.","Deux doigts tiennent une cerise par le pédoncule."],
+["Una cereza se apoya con suavidad en el recipiente.","A cherry rests gently in the container.","Une cerise est posée doucement dans le contenant."],
+["normal","normal","normal"],
+["grande","large","grand"],
+["muy grande","extra large","très grand"],
+["Inicio","Home","Accueil"],
+["Documentos","Documents","Documents"],
+["Módulos","Modules","Modules"],
+["Mi ruta","My path","Parcours"],
+["Ayuda","Help","Aide"]];
+const TR={en:{},fr:{}};ROWS.forEach(r=>{TR.en[r[0]]=r[1];TR.fr[r[0]]=r[2]});
+let LANG='es';const MISS=new Set();
+function T(s,p){let r=s;if(LANG!=='es'){const d=TR[LANG][s];if(d===undefined)MISS.add(s);else r=d}
+ return p?r.replace(/\{(\w+)\}/g,(m,k)=>k in p?p[k]:m):r}
+function pickLang(){let saved='';try{saved=localStorage.getItem('profruit.lang')||''}catch(e){}
+ const q=(Q.get('lang')||'').toLowerCase(),h=['es','en','fr'].find(x=>HT.includes(x));
+ return [q,h,saved].find(x=>x&&LANGS[x])||'es'}
+function applyLang(){document.documentElement.lang=LANG;$('nav').setAttribute('aria-label',T('Menú principal'))}
+function langMenu(){if($('langm'))return;const m=document.createElement('div');m.id='langm';m.className='langm';m.dataset.a='langClose';
+ m.innerHTML='<div class="lm-card" role="dialog" aria-modal="true" aria-labelledby="lmt"><b id="lmt" style="display:block;margin-bottom:12px;font-size:1.0625rem">'+T('Idioma')+'</b><div role="radiogroup" aria-labelledby="lmt">'+Object.keys(LANGS).map(k=>'<button class="lm-o" role="radio" aria-checked="'+(k===LANG)+'" data-a="setLang" data-l="'+k+'" lang="'+k+'"><span>'+LANGS[k]+'</span>'+(k===LANG?ic('check'):'')+'</button>').join('')+'</div></div>';
+ $('app').appendChild(m);const f=m.querySelector('[aria-checked="true"]');if(f)f.focus()}
+function closeLang(){const m=$('langm');if(m)m.remove();const b=document.querySelector('[data-a="lang"]');if(b)b.focus()}
+function setLang(l){if(!LANGS[l])return;LANG=l;try{localStorage.setItem('profruit.lang',l)}catch(e){}
+ const m=$('langm');if(m)m.remove();applyLang();render({keepFocus:true});const b=document.querySelector('[data-a="lang"]');if(b)b.focus()}
 /* ===== Chrome común ===== */
 function applyLook(){document.documentElement.dataset.theme=S.theme;document.documentElement.style.setProperty('--sc',SIZES[S.size]);document.documentElement.style.setProperty('--scnav',SNAV[S.size])}
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)}
 function topbar(o){o=o||{};let h='';
- if(o.back)h+='<button class="ib flat" data-a="back" aria-label="Volver">'+ic('back')+'</button>';
+ if(o.back)h+='<button class="ib flat" data-a="back" aria-label="'+T('Volver')+'">'+ic('back')+'</button>';
  h+=o.title?'<div class="ttl">'+E(o.title)+'</div>':'';
  h+='<div class="sp"></div>';
- if(S.offline)h+='<span class="chip amber" role="status">'+ic('off').replace('<svg','<svg style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.2"')+' Sin señal</span>';
- h+='<button class="ib" data-a="size" aria-label="Tamaño del texto: '+SIZELBL[S.size]+'. Tocar para cambiar"><span class="aa" aria-hidden="true">A<span style="font-size:.7em">'+['','+','++'][S.size]+'</span></span></button>';
- h+='<button class="ib" data-a="theme" aria-pressed="'+(S.theme==='dark')+'" aria-label="Modo oscuro">'+ic(S.theme==='dark'?'sun':'moon')+'</button>';
+ if(S.offline)h+='<span class="chip amber" role="status">'+ic('off').replace('<svg','<svg style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.2"')+' '+T('Sin señal')+'</span>';
+ h+='<button class="ib lg" data-a="lang" aria-haspopup="dialog" aria-label="'+E(T('Idioma: {l}. Tocar para cambiar',{l:LANGS[LANG]}))+'">'+ic('globe')+'<span class="cd" aria-hidden="true">'+LANG.toUpperCase()+'</span></button>';
+ h+='<button class="ib" data-a="size" aria-label="'+E(T('Tamaño del texto: {t}. Tocar para cambiar',{t:T(SIZELBL[S.size])}))+'"><span class="aa" aria-hidden="true">A<span style="font-size:.7em">'+['','+','++'][S.size]+'</span></span></button>';
+ h+='<button class="ib" data-a="theme" aria-pressed="'+(S.theme==='dark')+'" aria-label="'+T('Modo oscuro')+'">'+ic(S.theme==='dark'?'sun':'moon')+'</button>';
  $('top').innerHTML=h}
 function navbar(on){const n=$('nav');if(!on){n.hidden=true;return}n.hidden=false;
  const it=[['home','Inicio','home'],['docs','Documentos','doc'],['mods','Módulos','book'],['route','Mi ruta','route'],['help','Ayuda','help']];
- n.innerHTML=it.map(i=>'<button data-a="nav" data-to="'+i[0]+'"'+(on===i[0]?' aria-current="page"':'')+'>'+ic(i[2])+'<span>'+i[1]+'</span></button>').join('')}
+ n.innerHTML=it.map(i=>'<button data-a="nav" data-to="'+i[0]+'"'+(on===i[0]?' aria-current="page"':'')+'>'+ic(i[2])+'<span>'+T(i[1])+'</span></button>').join('')}
 function foot(h){$('foot').innerHTML=h?'<div class="foot">'+h+'</div>':''}
-function bar(n,t){return '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="'+t+'" aria-valuenow="'+n+'" aria-label="Avance"><i style="width:'+(t?n/t*100:0)+'%"></i></div>'}
+function bar(n,t){return '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="'+t+'" aria-valuenow="'+n+'" aria-label="'+T('Avance')+'"><i style="width:'+(t?n/t*100:0)+'%"></i></div>'}
 
 /* ===== Pantallas ===== */
 const V={};
-V.qr=()=>({nav:null,deco:'hero',top:{},html:'<img class="logo" src="'+LOGO+'" alt="Pro Fruit. Aprende, cuida, crece."><span class="chip" style="margin:8px 0">Escaneaste el QR de tu puesto</span><h1 tabindex="-1">Instala Pro Fruit en tu celular</h1><p class="lead">Aprende en pocos minutos cómo cuidar la cereza durante tu turno.</p><div class="card soft"><b>Solo se usa una vez.</b> Después entras directo con tu RUT.</div><div class="note info">'+ic('bulb')+'<span>Prototipo: la instalación está simulada.</span></div>',foot:'<div class="stack"><button class="btn primary big" data-a="go" data-to="welcome">'+ic('down')+' Descargar la app</button><button class="btn secondary" data-a="go" data-to="welcome">Usar en la web</button></div>'});
-V.welcome=()=>({nav:null,deco:'hero',top:{},html:'<img class="logo" src="'+LOGO+'" alt="Pro Fruit. Aprende, cuida, crece." style="width:min(66%,250px);margin-top:18px"><h1 tabindex="-1" class="center" style="font-size:1.5rem">Bienvenido/a a Pro Fruit</h1><p class="lead center" style="margin-bottom:16px">Módulos cortos para cuidar la fruta que manipulas y entender el valor de tu trabajo.</p><div class="val"><i style="background:var(--r-bg);color:var(--r-fg)">1</i><span><b>Aprende</b><small>Módulos de 3 minutos</small></span></div><div class="val"><i style="background:var(--g-bg);color:var(--g-fg)">2</i><span><b>Cuida</b><small>La fruta, en cada gesto</small></span></div><div class="val"><i style="background:var(--y-bg);color:var(--y-fg)">3</i><span><b>Crece</b><small>Mira tu avance a tu ritmo</small></span></div>',foot:'<button class="btn primary big" data-a="go" data-to="privacy">Comenzar '+ic('next')+'</button>'});
-V.privacy=()=>({nav:null,deco:'mini-wave',top:{back:true},html:'<div class="chip green" style="margin-top:8px">'+ic('shield').replace('<svg','<svg style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.2"')+' Tu privacidad</div><h1 tabindex="-1">Tu información está cuidada</h1><div class="card"><b>Solo se pide tu RUT</b><br><span class="lead">Para saber que eres tú y guardar tu avance.</span></div><div class="card"><b>Tu avance se ve en conjunto</b><br><span class="lead">Tu supervisor y Calidad ven el avance del área. Nadie ve tus respuestas.</span></div><div class="card"><b>Sin ranking ni comparación</b><br><span class="lead">La app no te compara con otras personas ni te sanciona.</span></div>',foot:'<button class="btn primary big" data-a="go" data-to="rut">Entiendo, continuar '+ic('next')+'</button>'});
-V.rut=()=>({nav:null,deco:'mini-wave',top:{back:true},html:'<h1 tabindex="-1" style="margin-top:14px">Ingresa con tu RUT</h1><p class="lead">Escríbelo con el número verificador.</p><div class="field"><label for="rutIn">Tu RUT</label><input id="rutIn" inputmode="text" autocomplete="off" autocapitalize="characters" placeholder="12.345.678-5" aria-describedby="rutHelp'+(S.rutErr?' rutErr':'')+'"'+(S.rutErr?' class="bad" aria-invalid="true"':'')+'><small id="rutHelp">Con puntos y guion, o sin ellos.</small></div>'+(S.rutErr?'<div class="note" id="rutErr" role="alert">'+ic('warn')+'<span>Revisa tu RUT: parece que falta un número o el verificador. Puedes intentarlo de nuevo o pedir ayuda.</span></div><button class="btn secondary" data-a="rutHelp" style="margin-top:6px">Pedir ayuda</button>':'')+'<button class="lnk" data-a="rutTest">Usar RUT de prueba</button>',foot:'<button class="btn primary big" data-a="rutGo">Entrar '+ic('next')+'</button>'});
-V.puesto=()=>({nav:null,deco:'mini-wave',top:{back:true},html:'<h1 tabindex="-1" style="margin-top:14px">¿Dónde trabajarás?</h1><p class="lead">Así te mostramos los módulos y documentos de tu puesto.</p><div role="radiogroup" aria-label="Puesto de trabajo">'+['cosecha','packing'].map(r=>'<button class="pick" role="radio" aria-checked="'+(S.pick===r)+'" data-a="pick" data-r="'+r+'"><span class="ic">'+ic(r==='cosecha'?'field':'tray')+'</span><span><b>'+ROLES[r].n+'</b><small>'+ROLES[r].sub+'</small></span></button>').join('')+'</div><div id="pickMsg" role="status"></div>',foot:'<button class="btn primary big" data-a="puestoGo">Confirmar mi puesto '+ic('next')+'</button>'});
+V.qr=()=>({nav:null,deco:'hero',top:{},html:'<img class="logo" src="'+LOGO+'" alt="'+T('Pro Fruit. Aprende, cuida, crece.')+'"><span class="chip" style="margin:8px 0">'+T('Escaneaste el QR de tu puesto')+'</span><h1 tabindex="-1">'+T('Instala Pro Fruit en tu celular')+'</h1><p class="lead">'+T('Aprende en pocos minutos cómo cuidar la cereza durante tu turno.')+'</p><div class="card soft"><b>'+T('Solo se usa una vez.')+'</b> '+T('Después entras directo con tu RUT.')+'</div><div class="note info">'+ic('bulb')+'<span>'+T('Prototipo: la instalación está simulada.')+'</span></div>',foot:'<div class="stack"><button class="btn primary big" data-a="go" data-to="welcome">'+ic('down')+' '+T('Descargar la app')+'</button><button class="btn secondary" data-a="go" data-to="welcome">'+T('Usar en la web')+'</button></div>'});
+V.welcome=()=>({nav:null,deco:'hero',top:{},html:'<img class="logo" src="'+LOGO+'" alt="'+T('Pro Fruit. Aprende, cuida, crece.')+'" style="width:min(66%,250px);margin-top:18px"><h1 tabindex="-1" class="center" style="font-size:1.5rem">'+T('Bienvenido/a a Pro Fruit')+'</h1><p class="lead center" style="margin-bottom:16px">'+T('Módulos cortos para cuidar la fruta que manipulas y entender el valor de tu trabajo.')+'</p><div class="val"><i style="background:var(--r-bg);color:var(--r-fg)">1</i><span><b>'+T('Aprende')+'</b><small>'+T('Módulos de 3 minutos')+'</small></span></div><div class="val"><i style="background:var(--g-bg);color:var(--g-fg)">2</i><span><b>'+T('Cuida')+'</b><small>'+T('La fruta, en cada gesto')+'</small></span></div><div class="val"><i style="background:var(--y-bg);color:var(--y-fg)">3</i><span><b>'+T('Crece')+'</b><small>'+T('Mira tu avance a tu ritmo')+'</small></span></div>',foot:'<button class="btn primary big" data-a="go" data-to="privacy">'+T('Comenzar')+' '+ic('next')+'</button>'});
+V.privacy=()=>({nav:null,deco:'mini-wave',top:{back:true},html:'<div class="chip green" style="margin-top:8px">'+ic('shield').replace('<svg','<svg style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.2"')+' '+T('Tu privacidad')+'</div><h1 tabindex="-1">'+T('Tu información está cuidada')+'</h1><div class="card"><b>'+T('Solo se pide tu RUT')+'</b><br><span class="lead">'+T('Para saber que eres tú y guardar tu avance.')+'</span></div><div class="card"><b>'+T('Tu avance se ve en conjunto')+'</b><br><span class="lead">'+T('Tu supervisor y Calidad ven el avance del área. Nadie ve tus respuestas.')+'</span></div><div class="card"><b>'+T('Sin ranking ni comparación')+'</b><br><span class="lead">'+T('La app no te compara con otras personas ni te sanciona.')+'</span></div>',foot:'<button class="btn primary big" data-a="go" data-to="rut">'+T('Entiendo, continuar')+' '+ic('next')+'</button>'});
+V.rut=()=>({nav:null,deco:'mini-wave',top:{back:true},html:'<h1 tabindex="-1" style="margin-top:14px">'+T('Ingresa con tu RUT')+'</h1><p class="lead">'+T('Escríbelo con el número verificador.')+'</p><div class="field"><label for="rutIn">'+T('Tu RUT')+'</label><input id="rutIn" inputmode="text" autocomplete="off" autocapitalize="characters" placeholder="12.345.678-5" aria-describedby="rutHelp'+(S.rutErr?' rutErr':'')+'"'+(S.rutErr?' class="bad" aria-invalid="true"':'')+'><small id="rutHelp">'+T('Con puntos y guion, o sin ellos.')+'</small></div>'+(S.rutErr?'<div class="note" id="rutErr" role="alert">'+ic('warn')+'<span>'+T('Revisa tu RUT: parece que falta un número o el verificador. Puedes intentarlo de nuevo o pedir ayuda.')+'</span></div><button class="btn secondary" data-a="rutHelp" style="margin-top:6px">'+T('Pedir ayuda')+'</button>':'')+'<button class="lnk" data-a="rutTest">'+T('Usar RUT de prueba')+'</button>',foot:'<button class="btn primary big" data-a="rutGo">'+T('Entrar')+' '+ic('next')+'</button>'});
+V.puesto=()=>({nav:null,deco:'mini-wave',top:{back:true},html:'<h1 tabindex="-1" style="margin-top:14px">'+T('¿Dónde trabajarás?')+'</h1><p class="lead">'+T('Así te mostramos los módulos y documentos de tu puesto.')+'</p><div role="radiogroup" aria-label="'+T('Puesto de trabajo')+'">'+['cosecha','packing'].map(r=>'<button class="pick" role="radio" aria-checked="'+(S.pick===r)+'" data-a="pick" data-r="'+r+'"><span class="ic">'+ic(r==='cosecha'?'field':'tray')+'</span><span><b>'+T(ROLES[r].n)+'</b><small>'+T(ROLES[r].sub)+'</small></span></button>').join('')+'</div><div id="pickMsg" role="status"></div>',foot:'<button class="btn primary big" data-a="puestoGo">'+T('Confirmar mi puesto')+' '+ic('next')+'</button>'});
 V.home=()=>{const d=doneL().length,t=mods().length,nx=nextMod();
- let h='<div class="banner"><div class="bt"><h1 tabindex="-1">Hola, bienvenido/a</h1><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="chip">Tu puesto · '+ROLES[S.role].n+'</span><button class="lnk" data-a="go" data-to="puesto">Cambiar</button></div></div>'+'</div>'
- +'<div class="card"><div class="ring" style="justify-content:space-between;margin-bottom:10px"><b>Tus módulos de hoy</b><span class="chip green">'+d+' de '+t+'</span></div>'+bar(d,t)+'<p style="margin:10px 0 0;color:var(--fg2)">Son '+t+' micro-aprendizajes de 3 minutos.</p></div>';
- if(!nx)h+='<div class="note ok">'+ic('check')+'<span>¡Terminaste los '+t+' módulos! Mira tu insignia final.</span></div><button class="btn primary" data-a="go" data-to="route" data-tab="ins" style="margin-bottom:12px">Ver mi insignia '+ic('next')+'</button>';
- h+='<h2>Tus módulos</h2>'+mods().map(k=>modRow(k,k===nx)).join('');
- h+='<button class="mod" data-a="nav" data-to="docs"><span class="ic">'+ic('doc')+'</span><span class="tx"><b>Documentos de apoyo</b><small>Reglas, defectos y guías</small></span><span class="go">'+ic('chev')+'</span></button>';
+ let h='<div class="banner"><div class="bt"><h1 tabindex="-1">'+T('Hola, bienvenido/a')+'</h1><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="chip">'+T('Tu puesto · {n}',{n:T(ROLES[S.role].n)})+'</span><button class="lnk" data-a="go" data-to="puesto">'+T('Cambiar')+'</button></div></div>'+'</div>'
+ +'<div class="card"><div class="ring" style="justify-content:space-between;margin-bottom:10px"><b>'+T('Tus módulos de hoy')+'</b><span class="chip green">'+T('{d} de {t}',{d:d,t:t})+'</span></div>'+bar(d,t)+'<p style="margin:10px 0 0;color:var(--fg2)">'+T('Son {t} micro-aprendizajes de 3 minutos.',{t:t})+'</p></div>';
+ if(!nx)h+='<div class="note ok">'+ic('check')+'<span>'+T('¡Terminaste los {t} módulos! Mira tu insignia final.',{t:t})+'</span></div><button class="btn primary" data-a="go" data-to="route" data-tab="ins" style="margin-bottom:12px">'+T('Ver mi insignia')+' '+ic('next')+'</button>';
+ h+='<h2>'+T('Tus módulos')+'</h2>'+mods().map(k=>modRow(k,k===nx)).join('');
+ h+='<button class="mod" data-a="nav" data-to="docs"><span class="ic">'+ic('doc')+'</span><span class="tx"><b>'+T('Documentos de apoyo')+'</b><small>'+T('Reglas, defectos y guías')+'</small></span><span class="go">'+ic('chev')+'</span></button>';
  return {nav:'home',top:{},html:h}};
-function modRow(k,hl){const m=M[k],dn=doneL().includes(k);return '<button class="mod'+(hl?' hl':'')+'" data-a="openMod" data-k="'+k+'"><span class="ic'+(hl?'':(k==='pitting'?' y':k==='machucon'?' r':' g'))+'">'+ic(k==='pitting'||k==='machucon'?'bulb':k==='cosechar'?'cherry':'tray')+'</span><span class="tx">'+(hl?'<span class="k">'+(doneL().length?'Sigue aquí':'Empieza aquí')+'</span>':'')+'<b>'+E(m.t)+'</b><small>'+m.min+' · 3 pasos'+(dn?' · Completado':'')+'</small></span>'+(dn?'<span class="done-badge" aria-label="Completado">'+ic('check')+'</span>':'<span class="go">'+ic('chev')+'</span>')+'</button>'}
-V.mods=()=>{const nx=nextMod();return {nav:'mods',top:{},html:'<h1 tabindex="-1" style="margin-top:6px">Aprende en 3 minutos</h1><p class="lead">Elige un módulo. Cada uno tiene 3 pasos y 3 preguntas.</p><h2>Módulos de '+ROLES[S.role].n.toLowerCase()+'</h2>'+mods().map(k=>modRow(k,k===nx)).join('')+'<button class="mod" data-a="dlMods" style="background:var(--soft);border-color:transparent"><span class="ic">'+ic('down')+'</span><span class="tx"><b>Descargar para usar sin señal</b><small>'+(S.dl.mod?'Descargado en tu celular':'Se guardan en tu celular')+'</small></span>'+(S.dl.mod?'<span class="done-badge" aria-label="Descargado">'+ic('check')+'</span>':'')+'</button>'}};
+function modRow(k,hl){const m=M[k],dn=doneL().includes(k);return '<button class="mod'+(hl?' hl':'')+'" data-a="openMod" data-k="'+k+'"><span class="ic'+(hl?'':(k==='pitting'?' y':k==='machucon'?' r':' g'))+'">'+ic(k==='pitting'||k==='machucon'?'bulb':k==='cosechar'?'cherry':'tray')+'</span><span class="tx">'+(hl?'<span class="k">'+(doneL().length?T('Sigue aquí'):T('Empieza aquí'))+'</span>':'')+'<b>'+E(T(m.t))+'</b><small>'+T(m.min)+' · '+T('3 pasos')+(dn?' · '+T('Completado'):'')+'</small></span>'+(dn?'<span class="done-badge" aria-label="'+T('Completado')+'">'+ic('check')+'</span>':'<span class="go">'+ic('chev')+'</span>')+'</button>'}
+V.mods=()=>{const nx=nextMod();return {nav:'mods',top:{},html:'<h1 tabindex="-1" style="margin-top:6px">'+T('Aprende en 3 minutos')+'</h1><p class="lead">'+T('Elige un módulo. Cada uno tiene 3 pasos y 3 preguntas.')+'</p><h2>'+T('Módulos de {r}',{r:T(ROLES[S.role].n).toLowerCase()})+'</h2>'+mods().map(k=>modRow(k,k===nx)).join('')+'<button class="mod" data-a="dlMods" style="background:var(--soft);border-color:transparent"><span class="ic">'+ic('down')+'</span><span class="tx"><b>'+T('Descargar para usar sin señal')+'</b><small>'+(S.dl.mod?T('Descargado en tu celular'):T('Se guardan en tu celular'))+'</small></span>'+(S.dl.mod?'<span class="done-badge" aria-label="'+T('Descargado')+'">'+ic('check')+'</span>':'')+'</button>'}};
 V.step=()=>{const m=M[S.cur],st=m.steps[S.step],last=S.step===2;
- return {nav:null,top:{back:true,title:m.t},html:'<div class="seg" aria-hidden="true">'+[0,1,2].map(i=>'<i class="'+(i<=S.step?'on':'')+'"></i>').join('')+'</div><p class="kick">Paso '+(S.step+1)+' de 3</p>'+sceneHTML(st.s,st.p,st.a)+'<h1 tabindex="-1" style="font-size:1.5rem">'+E(st.t)+'</h1><p class="lead">'+E(txt(st.d))+'</p>'+(st.b?'<ul class="bl">'+st.b.map(x=>'<li>'+E(x)+'</li>').join('')+'</ul>':'')+(st.d2?'<p class="lead" style="margin-top:10px">'+E(st.d2)+'</p>':''),
-  foot:'<div class="row"><button class="btn secondary" data-a="prev"'+(S.step===0?' aria-disabled="true" style="opacity:.45"':'')+'>'+ic('prev')+' Anterior</button><button class="btn primary" data-a="nextStep">'+(last?'A la pregunta':'Siguiente')+' '+ic('next')+'</button></div>'}};
-V.blocked=()=>({nav:'mods',top:{back:true},html:'<h1 tabindex="-1" style="margin-top:14px">Sin señal</h1><div class="note">'+ic('off')+'<span>Este módulo no está descargado. Cuando tengas señal, toca «Descargar para usar sin señal» y podrás abrirlo aquí.</span></div>',foot:'<button class="btn primary" data-a="nav" data-to="mods">Ir a Módulos</button>'});
-V.quiz=()=>{const qi=S.qi||0,q=M[S.cur].qs[qi],lastQ=qi===2;return {nav:null,top:{back:true,title:M[S.cur].t},html:'<div class="seg" aria-hidden="true">'+[0,1,2].map(i=>'<i class="'+(i<=qi?'on':'')+'"></i>').join('')+'</div><p class="kick">Pregunta '+(qi+1)+' de 3</p><h1 tabindex="-1" style="font-size:1.5rem">'+E(q.q)+'</h1><div role="group" aria-label="Respuestas">'+q.o.map((o,i)=>{const sel=S.pick&&S.pick.includes(i);const cls=sel?(o[1]?' ok':' no'):'';return '<button class="opt'+cls+'" data-a="ans" data-i="'+i+'"><span class="l" aria-hidden="true">'+(sel&&o[1]?ic('check').replace('<svg','<svg style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:3.4"'):'ABC'[i])+'</span><span>'+E(o[0])+'</span></button>'}).join('')+'</div><div id="fb" role="status" aria-live="assertive">'+(S.fb||'')+'</div>',foot:S.answered?(lastQ?'<button class="btn primary big" data-a="finish">Terminar '+ic('next')+'</button>':'<button class="btn primary big" data-a="nextQ">Siguiente pregunta '+ic('next')+'</button>'):''}};
+ return {nav:null,top:{back:true,title:T(m.t)},html:'<div class="seg" aria-hidden="true">'+[0,1,2].map(i=>'<i class="'+(i<=S.step?'on':'')+'"></i>').join('')+'</div><p class="kick">'+T('Paso {n} de 3',{n:S.step+1})+'</p>'+sceneHTML(st.s,st.p,st.a)+'<h1 tabindex="-1" style="font-size:1.5rem">'+E(T(st.t))+'</h1><p class="lead">'+E(T(txt(st.d)))+'</p>'+(st.b?'<ul class="bl">'+st.b.map(x=>'<li>'+E(T(x))+'</li>').join('')+'</ul>':'')+(st.d2?'<p class="lead" style="margin-top:10px">'+E(T(st.d2))+'</p>':''),
+  foot:'<div class="row"><button class="btn secondary" data-a="prev"'+(S.step===0?' aria-disabled="true" style="opacity:.45"':'')+'>'+ic('prev')+' '+T('Anterior')+'</button><button class="btn primary" data-a="nextStep">'+(last?T('A la pregunta'):T('Siguiente'))+' '+ic('next')+'</button></div>'}};
+V.blocked=()=>({nav:'mods',top:{back:true},html:'<h1 tabindex="-1" style="margin-top:14px">'+T('Sin señal')+'</h1><div class="note">'+ic('off')+'<span>'+T('Este módulo no está descargado. Cuando tengas señal, toca «Descargar para usar sin señal» y podrás abrirlo aquí.')+'</span></div>',foot:'<button class="btn primary" data-a="nav" data-to="mods">'+T('Ir a Módulos')+'</button>'});
+V.quiz=()=>{const qi=S.qi||0,q=M[S.cur].qs[qi],lastQ=qi===2;return {nav:null,top:{back:true,title:T(M[S.cur].t)},html:'<div class="seg" aria-hidden="true">'+[0,1,2].map(i=>'<i class="'+(i<=qi?'on':'')+'"></i>').join('')+'</div><p class="kick">'+T('Pregunta {n} de 3',{n:qi+1})+'</p><h1 tabindex="-1" style="font-size:1.5rem">'+E(T(q.q))+'</h1><div role="group" aria-label="'+T('Respuestas')+'">'+q.o.map((o,i)=>{const sel=S.pick&&S.pick.includes(i);const cls=sel?(o[1]?' ok':' no'):'';return '<button class="opt'+cls+'" data-a="ans" data-i="'+i+'"><span class="l" aria-hidden="true">'+(sel&&o[1]?ic('check').replace('<svg','<svg style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:3.4"'):'ABC'[i])+'</span><span>'+E(T(o[0]))+'</span></button>'}).join('')+'</div><div id="fb" role="status" aria-live="assertive">'+(S.fb||'')+'</div>',foot:S.answered?(lastQ?'<button class="btn primary big" data-a="finish">'+T('Terminar')+' '+ic('next')+'</button>':'<button class="btn primary big" data-a="nextQ">'+T('Siguiente pregunta')+' '+ic('next')+'</button>'):''}};
 V.done=()=>{const nx=nextMod(),fin=!nx;
- let h='<div class="hero-check" aria-hidden="true">'+ic('check')+'</div><h1 tabindex="-1" class="center">¡Módulo completado!</h1><p class="lead center">Terminaste «'+E(M[S.cur].t)+'».</p><div class="card"><div class="ring" style="justify-content:space-between;margin-bottom:10px"><b>Tu día</b><span class="chip green">'+doneL().length+' de '+mods().length+'</span></div>'+bar(doneL().length,mods().length)+'<p style="margin:10px 0 0;color:var(--fg2)">'+(fin?'¡Completaste todos tus módulos de hoy!':'Vas muy bien. Sigue con el siguiente módulo.')+'</p></div>';
+ let h='<div class="hero-check" aria-hidden="true">'+ic('check')+'</div><h1 tabindex="-1" class="center">'+T('¡Módulo completado!')+'</h1><p class="lead center">'+T('Terminaste «{m}».',{m:E(T(M[S.cur].t))})+'</p><div class="card"><div class="ring" style="justify-content:space-between;margin-bottom:10px"><b>'+T('Tu día')+'</b><span class="chip green">'+T('{d} de {t}',{d:doneL().length,t:mods().length})+'</span></div>'+bar(doneL().length,mods().length)+'<p style="margin:10px 0 0;color:var(--fg2)">'+(fin?T('¡Completaste todos tus módulos de hoy!'):T('Vas muy bien. Sigue con el siguiente módulo.'))+'</p></div>';
  let f='';
  if(VARIANT==='B'){
-  if(nx)f+='<button class="btn primary big" data-a="openMod" data-k="'+nx+'" style="margin-bottom:10px"><span style="display:flex;flex-direction:column;align-items:flex-start;text-align:left"><small style="font-weight:800;opacity:.9;font-size:.75rem;letter-spacing:.05em">SIGUIENTE MÓDULO</small><span>'+E(M[nx].t)+'</span></span>'+ic('next')+'</button><div class="row"><button class="btn secondary" data-a="go" data-to="route" data-tab="ins">Ver mi ruta</button><button class="btn secondary" data-a="nav" data-to="home">Volver al inicio</button></div>';
-  else f+='<button class="btn primary big" data-a="go" data-to="route" data-tab="ins" style="margin-bottom:10px">Ver mi insignia final '+ic('next')+'</button><button class="btn secondary" data-a="nav" data-to="home">Volver al inicio</button>';
- }else f+='<button class="btn primary big" data-a="go" data-to="route" data-tab="ins" style="margin-bottom:10px">Ver mi ruta '+ic('next')+'</button><button class="btn secondary" data-a="nav" data-to="home">Volver al inicio</button>';
+  if(nx)f+='<button class="btn primary big" data-a="openMod" data-k="'+nx+'" style="margin-bottom:10px"><span style="display:flex;flex-direction:column;align-items:flex-start;text-align:left"><small style="font-weight:800;opacity:.9;font-size:.75rem;letter-spacing:.05em">'+T('SIGUIENTE MÓDULO')+'</small><span>'+E(T(M[nx].t))+'</span></span>'+ic('next')+'</button><div class="row"><button class="btn secondary" data-a="go" data-to="route" data-tab="ins">'+T('Ver mi ruta')+'</button><button class="btn secondary" data-a="nav" data-to="home">'+T('Volver al inicio')+'</button></div>';
+  else f+='<button class="btn primary big" data-a="go" data-to="route" data-tab="ins" style="margin-bottom:10px">'+T('Ver mi insignia final')+' '+ic('next')+'</button><button class="btn secondary" data-a="nav" data-to="home">'+T('Volver al inicio')+'</button>';
+ }else f+='<button class="btn primary big" data-a="go" data-to="route" data-tab="ins" style="margin-bottom:10px">'+T('Ver mi ruta')+' '+ic('next')+'</button><button class="btn secondary" data-a="nav" data-to="home">'+T('Volver al inicio')+'</button>';
  return {nav:null,top:{},html:h,foot:f}};
-V.docs=()=>({nav:'docs',top:{},html:'<h1 tabindex="-1" style="margin-top:6px">Documentos de apoyo</h1><p class="lead">Para consultar cuando lo necesites.</p>'+ROLES[S.role].docs.map((d,i)=>{const on=S.dl.docs[S.role+i];return '<div class="doc"><button class="open" data-a="openDoc" data-i="'+i+'"><span class="ic">'+ic('doc')+'</span><span><b>'+E(d[0])+'</b><small>'+d[1]+(on?' · Descargado':'')+'</small></span></button><button class="dl'+(on?' on':'')+'" data-a="dlDoc" data-i="'+i+'" aria-label="'+(on?'Descargado: ':'Descargar: ')+E(d[0])+'">'+ic(on?'check':'down')+'</button></div>'}).join('')+'<div class="note info">'+ic('bulb')+'<span>Descarga los que más uses para verlos sin señal.</span></div>'});
+V.docs=()=>({nav:'docs',top:{},html:'<h1 tabindex="-1" style="margin-top:6px">'+T('Documentos de apoyo')+'</h1><p class="lead">'+T('Para consultar cuando lo necesites.')+'</p>'+ROLES[S.role].docs.map((d,i)=>{const on=S.dl.docs[S.role+i];return '<div class="doc"><button class="open" data-a="openDoc" data-i="'+i+'"><span class="ic">'+ic('doc')+'</span><span><b>'+E(T(d[0]))+'</b><small>'+T(d[1])+(on?' · '+T('Descargado'):'')+'</small></span></button><button class="dl'+(on?' on':'')+'" data-a="dlDoc" data-i="'+i+'" aria-label="'+(on?T('Descargado:'):T('Descargar:'))+' '+E(T(d[0]))+'">'+ic(on?'check':'down')+'</button></div>'}).join('')+'<div class="note info">'+ic('bulb')+'<span>'+T('Descarga los que más uses para verlos sin señal.')+'</span></div>'});
 V.docView=()=>{const d=ROLES[S.role].docs[S.doc],on=S.dl.docs[S.role+S.doc];
- if(S.offline&&!on)return {nav:'docs',top:{back:true,title:d[0]},html:'<h1 tabindex="-1" style="margin-top:14px">Sin señal</h1><div class="note">'+ic('off')+'<span>Este documento no está descargado. Descárgalo cuando tengas señal para verlo aquí.</span></div>',foot:'<button class="btn primary" data-a="back">Volver a Documentos</button>'};
- return {nav:'docs',top:{back:true,title:d[0]},html:'<h1 tabindex="-1" style="font-size:1.375rem;margin-top:10px">'+E(d[0])+'</h1>'+(on?'<span class="chip green">Descargado · disponible sin señal</span>':'')+'<div class="paper" style="margin-top:12px"><h3>Puntos clave</h3><ul style="padding-left:20px;margin:0"><li>Toma la fruta con las yemas de los dedos.</li><li>Apóyala con suavidad, sin soltarla desde alto.</li><li>Deja aparte la fruta golpeada o caída.</li><li>Ante la duda, pregunta a tu supervisor.</li></ul></div><div class="note info" style="margin-top:12px">'+ic('bulb')+'<span>Texto de ejemplo del prototipo. El documento oficial lo entrega Garcés Fruit.</span></div>',foot:on?'':'<button class="btn secondary" data-a="dlDoc" data-i="'+S.doc+'">'+ic('down')+' Descargar para ver sin señal</button>'}};
+ if(S.offline&&!on)return {nav:'docs',top:{back:true,title:T(d[0])},html:'<h1 tabindex="-1" style="margin-top:14px">'+T('Sin señal')+'</h1><div class="note">'+ic('off')+'<span>'+T('Este documento no está descargado. Descárgalo cuando tengas señal para verlo aquí.')+'</span></div>',foot:'<button class="btn primary" data-a="back">'+T('Volver a Documentos')+'</button>'};
+ return {nav:'docs',top:{back:true,title:T(d[0])},html:'<h1 tabindex="-1" style="font-size:1.375rem;margin-top:10px">'+E(T(d[0]))+'</h1>'+(on?'<span class="chip green">'+T('Descargado · disponible sin señal')+'</span>':'')+'<div class="paper" style="margin-top:12px"><h3>'+T('Puntos clave')+'</h3><ul style="padding-left:20px;margin:0"><li>'+T('Toma la fruta con las yemas de los dedos.')+'</li><li>'+T('Apóyala con suavidad, sin soltarla desde alto.')+'</li><li>'+T('Deja aparte la fruta golpeada o caída.')+'</li><li>'+T('Ante la duda, pregunta a tu supervisor.')+'</li></ul></div><div class="note info" style="margin-top:12px">'+ic('bulb')+'<span>'+T('Texto de ejemplo del prototipo. El documento oficial lo entrega Garcés Fruit.')+'</span></div>',foot:on?'':'<button class="btn secondary" data-a="dlDoc" data-i="'+S.doc+'">'+ic('down')+' '+T('Descargar para ver sin señal')+'</button>'}};
 V.route=()=>{const d=doneL().length,t=mods().length,fin=d===t;
- let b='<div class="tabs" role="tablist"><button role="tab" aria-selected="'+(S.tab==='ins')+'" data-a="tab" data-t="ins">Insignias</button><button role="tab" aria-selected="'+(S.tab==='his')+'" data-a="tab" data-t="his">Historial</button></div>';
- if(S.tab==='ins'){b+='<div class="badges">'+mods().map(k=>{const on=doneL().includes(k);return '<div class="badge'+(on?'':' lock')+'"><div class="m" style="'+(on?(k==='pitting'?'background:var(--y-bg);color:var(--y-fg)':k==='machucon'?'background:var(--r-bg);color:var(--r-fg)':''):'')+'">'+ic(on?'medal':'lock')+'</div><b>'+E(M[k].t)+'</b><small>'+(on?'Lograda':'Por lograr')+'</small></div>'}).join('')+'<div class="badge big'+(fin?'':' lock')+'"><div class="m">'+ic(fin?'cherry':'lock')+'</div><b>Guardián de la cereza</b><small>'+(fin?'¡La lograste! Cuidas la fruta en cada gesto.':'Se logra al terminar los '+t+' módulos')+'</small></div></div>'}
- else{b+=S.hist.length?S.hist.map(h=>'<div class="card" style="display:flex;gap:12px;align-items:center"><span class="done-badge" style="width:34px;height:34px;flex:none">'+ic('check')+'</span><span><b>'+E(M[h.k].t)+'</b><br><small style="color:var(--fg2);font-weight:700">Hoy · '+h.h+'</small></span></div>').join(''):'<div class="note info">'+ic('bulb')+'<span>Aún no terminas módulos. Cuando termines uno, aparecerá aquí.</span></div>'}
- b+='<div class="note info" style="margin-top:14px">'+ic('shield')+'<span>Solo tú ves tus respuestas. Tu supervisor y Calidad ven el avance del área en conjunto.</span></div>';
- return {nav:'route',top:{},html:'<h1 tabindex="-1" style="margin-top:6px">Tu ruta</h1><div class="card"><div class="ring" style="justify-content:space-between;margin-bottom:10px"><b>Módulos completados</b><span class="big-n" style="font-size:1.5rem">'+d+'/'+t+'</span></div>'+bar(d,t)+'</div>'+b}};
-V.help=()=>({nav:'help',top:{},html:'<h1 tabindex="-1" style="margin-top:6px">¿Necesitas ayuda?</h1><p class="lead">Respuestas rápidas.</p>'+FAQ.map(f=>'<details><summary>'+E(f[0])+'</summary><div>'+E(f[1])+'</div></details>').join('')+'<div class="card hl"><b>Pregunta a tu supervisor</b><br><span class="lead">Él puede ayudarte con la app en tu puesto.</span></div><h2>Opciones de prueba</h2><button class="mod" data-a="offline" role="switch" aria-checked="'+S.offline+'"><span class="ic">'+ic('off')+'</span><span class="tx"><b>Simular que no hay señal</b><small>'+(S.offline?'Activado':'Desactivado')+'</small></span></button><button class="mod" data-a="reset"><span class="ic">'+ic('prev')+'</span><span class="tx"><b>Reiniciar la prueba</b><small>Vuelve al inicio</small></span></button>'});
+ let b='<div class="tabs" role="tablist"><button role="tab" aria-selected="'+(S.tab==='ins')+'" data-a="tab" data-t="ins">'+T('Insignias')+'</button><button role="tab" aria-selected="'+(S.tab==='his')+'" data-a="tab" data-t="his">'+T('Historial')+'</button></div>';
+ if(S.tab==='ins'){b+='<div class="badges">'+mods().map(k=>{const on=doneL().includes(k);return '<div class="badge'+(on?'':' lock')+'"><div class="m" style="'+(on?(k==='pitting'?'background:var(--y-bg);color:var(--y-fg)':k==='machucon'?'background:var(--r-bg);color:var(--r-fg)':''):'')+'">'+ic(on?'medal':'lock')+'</div><b>'+E(T(M[k].t))+'</b><small>'+(on?T('Lograda'):T('Por lograr'))+'</small></div>'}).join('')+'<div class="badge big'+(fin?'':' lock')+'"><div class="m">'+ic(fin?'cherry':'lock')+'</div><b>'+T('Guardián de la cereza')+'</b><small>'+(fin?T('¡La lograste! Cuidas la fruta en cada gesto.'):T('Se logra al terminar los {t} módulos',{t:t}))+'</small></div></div>'}
+ else{b+=S.hist.length?S.hist.map(h=>'<div class="card" style="display:flex;gap:12px;align-items:center"><span class="done-badge" style="width:34px;height:34px;flex:none">'+ic('check')+'</span><span><b>'+E(T(M[h.k].t))+'</b><br><small style="color:var(--fg2);font-weight:700">'+T('Hoy · {h}',{h:h.h})+'</small></span></div>').join(''):'<div class="note info">'+ic('bulb')+'<span>'+T('Aún no terminas módulos. Cuando termines uno, aparecerá aquí.')+'</span></div>'}
+ b+='<div class="note info" style="margin-top:14px">'+ic('shield')+'<span>'+T('Solo tú ves tus respuestas. Tu supervisor y Calidad ven el avance del área en conjunto.')+'</span></div>';
+ return {nav:'route',top:{},html:'<h1 tabindex="-1" style="margin-top:6px">'+T('Tu ruta')+'</h1><div class="card"><div class="ring" style="justify-content:space-between;margin-bottom:10px"><b>'+T('Módulos completados')+'</b><span class="big-n" style="font-size:1.5rem">'+d+'/'+t+'</span></div>'+bar(d,t)+'</div>'+b}};
+V.help=()=>({nav:'help',top:{},html:'<h1 tabindex="-1" style="margin-top:6px">'+T('¿Necesitas ayuda?')+'</h1><p class="lead">'+T('Respuestas rápidas.')+'</p>'+FAQ.map(f=>'<details><summary>'+E(T(f[0]))+'</summary><div>'+E(T(f[1]))+'</div></details>').join('')+'<div class="card hl"><b>'+T('Pregunta a tu supervisor')+'</b><br><span class="lead">'+T('Él puede ayudarte con la app en tu puesto.')+'</span></div><h2>'+T('Opciones de prueba')+'</h2><button class="mod" data-a="offline" role="switch" aria-checked="'+S.offline+'"><span class="ic">'+ic('off')+'</span><span class="tx"><b>'+T('Simular que no hay señal')+'</b><small>'+(S.offline?T('Activado'):T('Desactivado'))+'</small></span></button><button class="mod" data-a="reset"><span class="ic">'+ic('prev')+'</span><span class="tx"><b>'+T('Reiniciar la prueba')+'</b><small>'+T('Vuelve al inicio')+'</small></span></button>'});
 
 /* ===== Render ===== */
 function render(opts){opts=opts||{};const v=V[S.screen]();$('app').dataset.deco=v.deco||'mini';applyLook();topbar(v.top);navbar(v.nav);foot(v.foot);
@@ -344,30 +701,34 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
   case 'go':if(el.dataset.tab)S.tab=el.dataset.tab;S.stack=[];go(el.dataset.to,false);if(['route'].includes(el.dataset.to)){}break;
   case 'back':back();break;
   case 'nav':S.stack=[];S.screen=el.dataset.to;S.rutErr=false;render();break;
-  case 'size':S.size=(S.size+1)%3;applyLook();topbar(V[S.screen]().top);toast('Texto '+SIZELBL[S.size]);break;
+  case 'size':S.size=(S.size+1)%3;applyLook();topbar(V[S.screen]().top);toast(T('Texto {t}',{t:T(SIZELBL[S.size])}));break;
   case 'theme':S.theme=S.theme==='dark'?'light':'dark';applyLook();topbar(V[S.screen]().top);break;
   case 'rutGo':{const v=$('rutIn').value;if(validRut(v)){S.stack.push('rut');S.screen='puesto';S.rutErr=false;S.pick=S.role;render()}else{S.rutErr=true;const keep=v;render();const i=$('rutIn');i.value=keep;i.focus()}break}
   case 'rutTest':{const i=$('rutIn');i.value='12.345.678-5';i.focus();break}
   case 'rutHelp':S.stack.push('rut');S.screen='help';render();break;
   case 'pick':S.pick=el.dataset.r;render({keepFocus:true});break;
-  case 'puestoGo':if(!S.pick){$('pickMsg').innerHTML='<div class="note" role="alert">'+ic('warn')+'<span>Elige tu puesto para continuar.</span></div>';break}S.role=S.pick;S.stack=[];S.screen='home';render();break;
+  case 'puestoGo':if(!S.pick){$('pickMsg').innerHTML='<div class="note" role="alert">'+ic('warn')+'<span>'+T('Elige tu puesto para continuar.')+'</span></div>';break}S.role=S.pick;S.stack=[];S.screen='home';render();break;
   case 'openMod':{const k=el.dataset.k;if(S.offline&&!S.dl.mod){S.cur=k;S.stack.push(S.screen);S.screen='blocked';render();break}S.cur=k;S.step=0;S.qi=0;S.pick=null;S.answered=false;S.fb='';S.stack.push(S.screen==='done'?'mods':S.screen);S.screen='step';render();break}
   case 'prev':if(S.step>0){S.step--;render()}break;
   case 'nextQ':S.qi=(S.qi||0)+1;S.pick=null;S.answered=false;S.fb='';render();break;
   case 'nextStep':if(S.step<2){S.step++;render()}else{S.pick=[];S.answered=false;S.fb='';S.qi=0;S.screen='quiz';render()}break;
   case 'ans':{const i=+el.dataset.i,o=M[S.cur].qs[S.qi||0].o[i];if(S.answered)break;S.pick=(S.pick||[]);if(!S.pick.includes(i))S.pick.push(i);
-    if(o[1]){S.answered=true;S.fb='<div class="note ok">'+ic('check')+'<span><b>¡Correcto!</b> '+E(o[2])+'</span></div>'}else S.fb='<div class="note">'+ic('warn')+'<span><b>Casi.</b> '+E(o[2])+' Prueba con otra respuesta.</span></div>';
+    if(o[1]){S.answered=true;S.fb='<div class="note ok">'+ic('check')+'<span><b>'+T('¡Correcto!')+'</b> '+E(T(o[2]))+'</span></div>'}else S.fb='<div class="note">'+ic('warn')+'<span><b>'+T('Casi.')+'</b> '+E(T(o[2]))+' '+T('Prueba con otra respuesta.')+'</span></div>';
     render({keepFocus:true});break}
   case 'finish':{const k=S.cur;if(!doneL().includes(k)){doneL().push(k);const d=new Date();S.hist.unshift({k,h:String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')})}S.stack=[];S.screen='done';render();break}
-  case 'dlMods':if(S.offline){toast('Necesitas señal para descargar');break}S.dl.mod=true;toast('Módulos descargados');render({keepFocus:true});break;
+  case 'dlMods':if(S.offline){toast(T('Necesitas señal para descargar'));break}S.dl.mod=true;toast(T('Módulos descargados'));render({keepFocus:true});break;
   case 'openDoc':S.doc=+el.dataset.i;S.stack.push('docs');S.screen='docView';render();break;
-  case 'dlDoc':if(S.offline){toast('Necesitas señal para descargar');break}S.dl.docs[S.role+el.dataset.i]=true;toast('Documento descargado');render({keepFocus:true});break;
+  case 'dlDoc':if(S.offline){toast(T('Necesitas señal para descargar'));break}S.dl.docs[S.role+el.dataset.i]=true;toast(T('Documento descargado'));render({keepFocus:true});break;
   case 'tab':S.tab=el.dataset.t;render({keepFocus:true});break;
-  case 'offline':S.offline=!S.offline;toast(S.offline?'Sin señal (simulado)':'Con señal');render({keepFocus:true});break;
+  case 'offline':S.offline=!S.offline;toast(S.offline?T('Sin señal (simulado)'):T('Con señal'));render({keepFocus:true});break;
   case 'reset':{const th=S.theme,sz=S.size;S={screen:'qr',stack:[],role:null,done:{cosecha:[],packing:[]},hist:[],dl:{mod:false,docs:{}},offline:false,theme:th,size:sz,cur:null,step:0,pick:null,answered:false,tab:'ins',doc:null,rutErr:false};render();break}
   case 'plog':showLog();break;
+  case 'lang':langMenu();break;
+  case 'setLang':setLang(el.dataset.l);break;
+  case 'langClose':if(e.target===el)closeLang();break;
  }});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='rutIn')document.querySelector('[data-a="rutGo"]').click()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='rutIn')document.querySelector('[data-a="rutGo"]').click();
+ if($('langm')){if(e.key==='Escape'){closeLang();return}if(e.key==='Tab'){const b=[...$('langm').querySelectorAll('button')],i=b.indexOf(document.activeElement);e.preventDefault();b[(i+(e.shiftKey?-1:1)+b.length)%b.length].focus()}}});
 
 /* Registro de prueba (solo con ?prueba=1) */
 function showLog(){const m=document.createElement('div');m.className='modal';const fm=Object.entries(FIRST).map(([k,v])=>k+': '+v+' s').join('\n');
@@ -379,7 +740,7 @@ if(TEST){const b=document.createElement('button');b.className='pbtn';b.dataset.a
 /* Inicio */
 S.theme=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
 if(Q.get('tema')==='oscuro'||HT.includes('oscuro'))S.theme='dark';if(Q.get('tema')==='claro'||HT.includes('claro'))S.theme='light';
-render();
+LANG=pickLang();applyLang();render();
 </script>
 </body>
 </html>

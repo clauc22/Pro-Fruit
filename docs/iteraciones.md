@@ -24,6 +24,10 @@ Los resultados de cada prueba están en [resultados.md](resultados.md).
 5. **Diseño universal:** modo claro y oscuro, texto ajustable hasta 150 %, contraste AA y estados sin señal.
 6. **Fotos reales:** 12 fotos, una por ventana de los 4 módulos.
 
+## Extensión posterior a la versión final
+
+- **10-12-2026, multilenguaje:** se agregó un selector de idioma (español, inglés y francés) en la barra superior. El español sigue siendo el idioma por defecto y el contenido de los módulos no cambia, solo se traduce.
+
 ## Propuestas para la implementación 2027
 
 - Formatear el RUT automáticamente al escribirlo.
