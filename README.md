@@ -26,6 +26,8 @@ Las traducciones al inglés y al francés son una primera versión y conviene qu
 
 ## Voz guiada
 
+Dentro de cada ventana de los módulos hay además un botón **Escuchar**, que lee solo esa ventana, con pausa, y nunca se reproduce solo.
+
 El botón del altavoz, arriba a la derecha, activa una voz que lee en voz alta cada pantalla: títulos, textos, opciones del quiz (“Opción A: …”), la respuesta correcta o incorrecta y, al final, qué botón tocar para continuar. Al activarla aparece una barra con **Escuchar de nuevo**, **Pausar / Reanudar** y **Voz normal / Voz lenta**.
 
 - En español se prefiere una voz latinoamericana (es-CL, luego es-419, es-MX, es-US). Si el dispositivo solo tiene voz de España, se usa esa y se avisa con un mensaje.
@@ -34,6 +36,17 @@ El botón del altavoz, arriba a la derecha, activa una voz que lee en voz alta c
 - Si la voz estaba activada al recargar, espera el primer toque para hablar, porque los navegadores no permiten sonido automático.
 - Lo que se escribe en el campo del RUT nunca se lee en voz alta.
 - Se recuerda en el navegador solo si la voz está activada y su velocidad. Algunos navegadores usan voces en línea, por lo que el texto de la pantalla podría procesarse fuera del dispositivo; el RUT no se envía.
+
+## Cambios del 15-12-2026
+
+- **Entrada:** pantalla de descarga con diseño nuevo, y bienvenida y privacidad unidas en una sola pantalla, con un aviso de uso responsable del celular.
+- **RUT:** los puntos y el guion se agregan solos mientras se escribe, con un ejemplo siempre visible.
+- **Puesto de trabajo:** al tocar el puesto se entra directo al inicio, sin botón de confirmar. Si hubo un error, el botón **Cambiar** del inicio permite corregirlo.
+- **Inicio:** botón «Cambiar» de al menos 44 px, etiqueta «Tu puesto» con contraste mayor a 4,5:1, botón «Empezar mi primer módulo» (entrada guiada) y botón «Ver mis insignias».
+- **Barra superior:** cada botón tiene su etiqueta visible (Voz, idioma, Texto, Oscuro o Claro).
+- **Módulos:** frases más cortas e íconos en los pasos, y botón **Escuchar** en cada ventana.
+
+Los textos acortados de los módulos conservan el contenido, pero conviene que Calidad los valide antes de usarlos con el personal.
 
 ## Prototipos
 
