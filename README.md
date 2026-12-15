@@ -26,16 +26,21 @@ Las traducciones al inglés y al francés son una primera versión y conviene qu
 
 ## Voz guiada
 
-Dentro de cada ventana de los módulos hay además un botón **Escuchar**, que lee solo esa ventana, con pausa, y nunca se reproduce solo.
 
-El botón del altavoz, arriba a la derecha, activa una voz que lee en voz alta cada pantalla: títulos, textos, opciones del quiz (“Opción A: …”), la respuesta correcta o incorrecta y, al final, qué botón tocar para continuar. Al activarla aparece una barra con **Escuchar de nuevo**, **Pausar / Reanudar** y **Voz normal / Voz lenta**.
+El botón del altavoz, arriba a la derecha, activa la voz guiada. Desde ese momento aparecen dos controles debajo de la barra superior: **Escuchar** (que pasa a **Pausar** y **Reanudar**) y **Voz normal / Voz lenta**. La voz nunca se reproduce sola: lee la pantalla actual, con títulos, textos, opciones del quiz (“Opción A: …”), la respuesta y qué botón tocar para continuar, solo cuando se toca **Escuchar**. Al apagar el altavoz los controles desaparecen.
 
 - En español se prefiere una voz latinoamericana (es-CL, luego es-419, es-MX, es-US). Si el dispositivo solo tiene voz de España, se usa esa y se avisa con un mensaje.
-- La voz sigue el idioma elegido en la app (español, inglés o francés) y vuelve a leer la pantalla al cambiarlo.
+- La voz sigue el idioma elegido en la app (español, inglés o francés) y se detiene al cambiarlo.
 - La calidad y el acento dependen de las voces instaladas en el celular o el navegador. Si el dispositivo no tiene voz para el idioma, la app lo informa.
-- Si la voz estaba activada al recargar, espera el primer toque para hablar, porque los navegadores no permiten sonido automático.
 - Lo que se escribe en el campo del RUT nunca se lee en voz alta.
 - Se recuerda en el navegador solo si la voz está activada y su velocidad. Algunos navegadores usan voces en línea, por lo que el texto de la pantalla podría procesarse fuera del dispositivo; el RUT no se envía.
+
+## Cambios del 16-12-2026
+
+- **Fondo:** los círculos de las pantallas de inicio se redibujaron con las formas exactas de la nueva referencia, sin deformarlos ni agregar hojas.
+- **RUT:** se eliminó el botón «Usar RUT de prueba».
+- **Voz guiada:** se activa desde el ícono del parlante; recién ahí aparecen los botones de reproducción y de velocidad. Se quitó el botón «Escuchar» dentro de cada ventana y la lectura automática.
+- **Tipografía:** el prototipo usa **Roboto** (400, 500 y 700), la fuente base de Material Design 3, incrustada en el archivo.
 
 ## Cambios del 15-12-2026
 
@@ -44,7 +49,7 @@ El botón del altavoz, arriba a la derecha, activa una voz que lee en voz alta c
 - **Puesto de trabajo:** al tocar el puesto se entra directo al inicio, sin botón de confirmar. Si hubo un error, el botón **Cambiar** del inicio permite corregirlo.
 - **Inicio:** botón «Cambiar» de al menos 44 px, etiqueta «Tu puesto» con contraste mayor a 4,5:1, botón «Empezar mi primer módulo» (entrada guiada) y botón «Ver mis insignias».
 - **Barra superior:** cada botón tiene su etiqueta visible (Voz, idioma, Texto, Oscuro o Claro).
-- **Módulos:** frases más cortas e íconos en los pasos, y botón **Escuchar** en cada ventana.
+- **Módulos:** frases más cortas e íconos en los pasos.
 
 Los textos acortados de los módulos conservan el contenido, pero conviene que Calidad los valide antes de usarlos con el personal.
 
