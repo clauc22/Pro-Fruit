@@ -832,9 +832,9 @@ function vplay(i){if(!SYN)return;const g=++VOICE.gen;VOICE.i=i;VOICE.state='spea
   const nx=()=>{if(done||g!==VOICE.gen)return;done=true;clearTimeout(w);VOICE.i++;step()};
   const tts=()=>{if(g!==VOICE.gen)return;const u=new SpeechSynthesisUtterance(txt);const v=pickVoice();
    if(v){u.voice=v;u.lang=v.lang}else u.lang={es:'es-CL',en:'en-US',fr:'fr-FR'}[LANG];
-   u.rate=VOICE.slow?.78:.95;u.onend=nx;u.onerror=nx;clearTimeout(w);w=setTimeout(nx,4000+txt.length*110/u.rate);SYN.speak(u)};
+   u.rate=VOICE.slow?.8:1.02;u.onend=nx;u.onerror=nx;clearTimeout(w);w=setTimeout(nx,4000+txt.length*110/u.rate);SYN.speak(u)};
   const f=AUD&&AUD[LANG]&&AUD[LANG][txt];
-  if(f){try{const au=new Audio('audio/'+LANG+'/'+f);VOICE.au=au;au.playbackRate=VOICE.slow?.8:1;au.preservesPitch=true;
+  if(f){try{const au=new Audio('audio/'+LANG+'/'+f);VOICE.au=au;au.playbackRate=VOICE.slow?.92:1.1;au.preservesPitch=true;
     au.onended=nx;au.onerror=tts;w=setTimeout(nx,60000);const pr=au.play();if(pr&&pr.catch)pr.catch(tts)}catch(e){tts()}}
   else tts()};
  vquiet();setTimeout(()=>{if(g===VOICE.gen)step()},60)}
@@ -922,7 +922,7 @@ V.route=()=>{const d=doneL().length,t=mods().length,fin=d===t;
 V.help=()=>({nav:'help',top:{},html:'<h1 tabindex="-1" style="margin-top:6px">'+T('¿Necesitas ayuda?')+'</h1><p class="lead">'+T('Respuestas rápidas.')+'</p>'+FAQ.map(f=>'<details><summary>'+E(T(f[0]))+'</summary><div>'+E(T(f[1]))+'</div></details>').join('')+'<div class="card hl"><b>'+T('Pregunta a tu supervisor')+'</b><br><span class="lead">'+T('Él puede ayudarte con la app en tu puesto.')+'</span></div><h2>'+T('Opciones de prueba')+'</h2><button class="mod" data-a="offline" role="switch" aria-checked="'+S.offline+'"><span class="ic">'+ic('off')+'</span><span class="tx"><b>'+T('Simular que no hay señal')+'</b><small>'+(S.offline?T('Activado'):T('Desactivado'))+'</small></span></button><button class="mod" data-a="reset"><span class="ic">'+ic('prev')+'</span><span class="tx"><b>'+T('Reiniciar la prueba')+'</b><small>'+T('Vuelve al inicio')+'</small></span></button>'});
 
 /* ===== Render ===== */
-function render(opts){opts=opts||{};if(!opts.keepFocus&&!VOICE.on&&VOICE.state!=='idle')vstop();const v=V[S.screen]();$('app').dataset.deco=v.deco||'mini';applyLook();topbar(v.top);navbar(v.nav);foot(v.foot);
+function render(opts){opts=opts||{};if(!opts.keepFocus&&VOICE.state!=='idle')vstop();const v=V[S.screen]();$('app').dataset.deco=v.deco||'mini';applyLook();topbar(v.top);navbar(v.nav);foot(v.foot);
  const vw=$('view');const keep=opts.keepFocus?vw.scrollTop:0;vw.innerHTML=v.html;vw.scrollTop=keep;
  if(!opts.keepFocus){const h=vw.querySelector('h1');if(h){h.setAttribute('tabindex','-1');setTimeout(()=>{try{h.focus({preventScroll:true})}catch(e){}},30)}}
  document.title='Pro Fruit · '+(S.screen);if(!opts.keepFocus)log('ver');vafter(opts)}
