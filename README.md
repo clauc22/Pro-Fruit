@@ -41,7 +41,7 @@ El botón del altavoz, arriba a la derecha, activa la voz guiada. Desde ese mome
 - **Maqueta de teléfono:** en pantallas de computador (desde 600 px de ancho) el prototipo se muestra dentro de un celular, que se escala para caber en la ventana. En un celular real se ve a pantalla completa, sin marco.
 - **Pesos de texto:** la negrita queda solo en títulos; el resto pasa a regular o medio.
 - **Bienvenida:** los números 1, 2 y 3 van en círculo rojo con número blanco.
-- **Fondo:** la «O» amarilla se dibuja completa y los círculos usan formas circulares exactas.
+- **Fondo:** las tres formas (verde, amarilla y rosada) se trazaron a partir de la imagen de referencia, con su contorno orgánico y sin convertirlas en círculos ni elipses.
 
 ## Cambios del 16-12-2026
 
