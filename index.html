@@ -794,7 +794,8 @@ function setLang(l){if(!LANGS[l])return;LANG=l;try{localStorage.setItem('profrui
  const m=$('langm');if(m)m.remove();applyLang();render({keepFocus:true});if(VOICE.on)vstop();const b=document.querySelector('[data-a="lang"]');if(b)b.focus()}
 /* ===== Voz guiada (síntesis de voz del navegador) ===== */
 const SYN=('speechSynthesis' in window&&'SpeechSynthesisUtterance' in window)?window.speechSynthesis:null;
-const VOICE={on:false,slow:false,state:'idle',q:[],i:0,gen:0,armed:false,spoke:false,lastFb:''};
+let AUD=null;try{fetch('audio/index.json').then(r=>r.ok?r.json():null).then(j=>{AUD=j}).catch(()=>{})}catch(e){}
+const VOICE={au:null,on:false,slow:false,state:'idle',q:[],i:0,gen:0,armed:false,spoke:false,lastFb:''};
 try{VOICE.on=localStorage.getItem('profruit.voice')==='1';VOICE.slow=localStorage.getItem('profruit.vrate')==='slow'}catch(e){}
 if(!SYN)VOICE.on=false;
 const vsave=()=>{try{localStorage.setItem('profruit.voice',VOICE.on?'1':'0');localStorage.setItem('profruit.vrate',VOICE.slow?'slow':'normal')}catch(e){}};
@@ -827,13 +828,19 @@ function vchunks(lines){const o=[];lines.forEach(l=>{const parts=l.match(/[^.!?:
 function vplay(i){if(!SYN)return;const g=++VOICE.gen;VOICE.i=i;VOICE.state='speaking';VOICE.spoke=true;vbarUpdate();
  const step=()=>{if(g!==VOICE.gen)return;
   if(VOICE.i>=VOICE.q.length){VOICE.state='idle';vbarUpdate();return}
-  const u=new SpeechSynthesisUtterance(VOICE.q[VOICE.i]);const v=pickVoice();
-  if(v){u.voice=v;u.lang=v.lang}else u.lang={es:'es-CL',en:'en-US',fr:'fr-FR'}[LANG];
-  u.rate=VOICE.slow?.78:.95;
-  let done=false,w=0;const nx=()=>{if(done||g!==VOICE.gen)return;done=true;clearTimeout(w);VOICE.i++;step()};u.onend=nx;u.onerror=nx;w=setTimeout(nx,4000+VOICE.q[VOICE.i].length*110/u.rate);SYN.speak(u)};
- try{SYN.cancel()}catch(e){}setTimeout(()=>{if(g===VOICE.gen)step()},60)}
-function vstop(){VOICE.gen++;VOICE.state='idle';try{SYN&&SYN.cancel()}catch(e){}vbarUpdate()}
-function vpause(){if(VOICE.state!=='speaking')return;VOICE.gen++;try{SYN.cancel()}catch(e){}VOICE.state='paused';vbarUpdate()}
+  const txt=VOICE.q[VOICE.i];let done=false,w=0;
+  const nx=()=>{if(done||g!==VOICE.gen)return;done=true;clearTimeout(w);VOICE.i++;step()};
+  const tts=()=>{if(g!==VOICE.gen)return;const u=new SpeechSynthesisUtterance(txt);const v=pickVoice();
+   if(v){u.voice=v;u.lang=v.lang}else u.lang={es:'es-CL',en:'en-US',fr:'fr-FR'}[LANG];
+   u.rate=VOICE.slow?.78:.95;u.onend=nx;u.onerror=nx;clearTimeout(w);w=setTimeout(nx,4000+txt.length*110/u.rate);SYN.speak(u)};
+  const f=AUD&&AUD[LANG]&&AUD[LANG][txt];
+  if(f){try{const au=new Audio('audio/'+LANG+'/'+f);VOICE.au=au;au.playbackRate=VOICE.slow?.8:1;au.preservesPitch=true;
+    au.onended=nx;au.onerror=tts;w=setTimeout(nx,60000);const pr=au.play();if(pr&&pr.catch)pr.catch(tts)}catch(e){tts()}}
+  else tts()};
+ vquiet();setTimeout(()=>{if(g===VOICE.gen)step()},60)}
+function vquiet(){try{SYN&&SYN.cancel()}catch(e){}try{if(VOICE.au){VOICE.au.onended=null;VOICE.au.onerror=null;VOICE.au.pause();VOICE.au=null}}catch(e){}}
+function vstop(){VOICE.gen++;VOICE.state='idle';vquiet();vbarUpdate()}
+function vpause(){if(VOICE.state!=='speaking')return;VOICE.gen++;vquiet();VOICE.state='paused';vbarUpdate()}
 function vresume(){if(VOICE.state==='paused')vplay(VOICE.i)}
 function vsay(text){if(!SYN||!VOICE.on)return;VOICE.q=vchunks([vclean(text)]);vplay(0)}
 function vscreen(prefix){if(!SYN||!VOICE.on)return;const l=vlines();if(prefix)l.unshift(prefix);VOICE.q=vchunks(l);vplay(0)}
@@ -846,7 +853,7 @@ function vbarUpdate(){vlisten();const b=$('vbar');if(!b)return;
  const sp=VOICE.slow?T('Voz lenta'):T('Voz normal');
  b.innerHTML='<button class="vb primary" data-a="'+m[0]+'">'+ic(m[1])+' '+m[2]+'</button><button class="vb" data-a="vslow" aria-label="'+E(T('Velocidad de la voz: {v}. Tocar para cambiar',{v:sp}))+'">'+ic('speed')+' '+sp+'</button>';
  if(idx>=0)b.children[idx].focus()}
-function vcheck(){if(!SYN)return;const v=pickVoice();
+function vcheck(){if(!SYN)return;if(AUD&&AUD[LANG])return;const v=pickVoice();
  if(v){if(LANG==='es'&&vnorm(v)==='es-es')toast(T('No hay una voz en español latino en este dispositivo. Se usará la voz disponible.'))}
  else if(SYN.getVoices&&SYN.getVoices().length)toast(T('Este dispositivo no tiene una voz para este idioma.'))}
 function vtoggle(){if(!SYN)return;VOICE.on=!VOICE.on;VOICE.armed=false;vsave();

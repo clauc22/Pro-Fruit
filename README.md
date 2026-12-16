@@ -35,6 +35,10 @@ El botón del altavoz, arriba a la derecha, activa la voz guiada. Desde ese mome
 - Lo que se escribe en el campo del RUT nunca se lee en voz alta.
 - Se recuerda en el navegador solo si la voz está activada y su velocidad. Algunos navegadores usan voces en línea, por lo que el texto de la pantalla podría procesarse fuera del dispositivo; el RUT no se envía.
 
+## Audios con ElevenLabs
+
+La app reproduce audios pregrabados con la voz Danna cuando existen en la carpeta `audio/`; si no existen, usa la voz del navegador. Las instrucciones para generarlos están en [tools/LEEME.md](tools/LEEME.md).
+
 ## Cambios del 16-12-2026 (segunda tanda, ajustada)
 
 - **Menú inferior:** la sección activa se pinta completa en rojo con texto blanco; las demás quedan en gris sobre fondo blanco. Se quitó la franja de color de la zona superior.
