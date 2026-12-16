@@ -202,14 +202,36 @@ details div{padding:0 16px 14px;color:var(--fg2);font-weight:500}
 .vl svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .vl[aria-pressed="true"]{background:var(--btn);color:var(--btn-fg);border-color:var(--btn)}
 .field small .ex{color:var(--fg);font-size:1rem}
+
+/* Color por sección (zona de accesibilidad fija) */
+.app[data-sec]{--sb:var(--sec-bg);--sf:var(--sec-fg)}
+.app[data-sec] .top,.app[data-sec] .vbar{background:var(--sec-bg);color:var(--sec-fg);position:relative;z-index:2}
+.app[data-sec] .top{padding-bottom:8px;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.app[data-sec] .vbar{padding-top:2px}
+.app[data-sec] .top .ttl,.app[data-sec] .top .ib.flat{color:var(--sec-fg)}
+.app[data-sec] .top .ib:not(.flat){border-color:transparent}
+.app[data-sec] .nav button[aria-current="page"]{color:var(--sec-ac)}
+.app[data-sec=red]{--sec-bg:#C42E2A;--sec-fg:#fff;--sec-ac:#C42E2A}
+.app[data-sec=yellow]{--sec-bg:#F5BE2E;--sec-fg:#2A2000;--sec-ac:#8A5A00}
+.app[data-sec=green]{--sec-bg:#70AA00;--sec-fg:#10200A;--sec-ac:#2F6B45}
+:root[data-theme="dark"] .app[data-sec=red]{--sec-bg:#8E2420;--sec-fg:#fff;--sec-ac:#FF9692}
+:root[data-theme="dark"] .app[data-sec=yellow]{--sec-bg:#7A5A0E;--sec-fg:#FFF3CC;--sec-ac:#FCD679}
+:root[data-theme="dark"] .app[data-sec=green]{--sec-bg:#3F6410;--sec-fg:#EAF7D6;--sec-ac:#A9DB7C}
+.app[data-sec] .nav button[aria-current="page"] svg{stroke-width:2.8}
+/* Pesos: negrita solo en títulos */
+.note,.opt,.pv li,.toast,.field input{font-weight:400}
+.field label,.lnk,.ib .cp,.ib.lg .cd,.nav button,.tabs button,.vb,.vl,.btn,.chip,.banner .chg,.opt .l,.mod .tx .k,.why b,summary,.kick{font-weight:500}
+.val{font-weight:400}.val i{font-weight:500}
+/* Números de la bienvenida: círculo rojo con número blanco */
+.steps .st i{background:#C42E2A!important;color:#fff!important;font-weight:500}
 </style>
 </head>
 <body>
 <div class="shell"><div class="app" id="app" data-deco="mini">
   <div class="deco" aria-hidden="true">
-    <svg class="r-g" viewBox="0 0 146 240" style="left:0;top:0;width:146px;height:240px"><path fill-rule="evenodd" fill="var(--ring-g)" d="M-354.51 84.35A216.89 420.62 129.83 1 0 -76.65 -248.76A216.89 420.62 129.83 1 0 -354.51 84.35ZM-41.58 87.71A45.39 71.56 169.99 1 0 47.82 71.93A45.39 71.56 169.99 1 0 -41.58 87.71Z"/></svg>
-    <svg class="r-y" viewBox="182 179 208 306" style="right:0;top:179px;width:208px;height:306px"><path fill-rule="evenodd" fill="var(--ring-y)" d="M556.69 452.02A166.68 234.23 63.22 1 0 406.47 154.43A166.68 234.23 63.22 1 0 556.69 452.02ZM460.98 358.68A56.77 88.79 41.96 1 0 376.56 282.77A56.77 88.79 41.96 1 0 460.98 358.68Z"/></svg>
-    <svg class="r-p" viewBox="0 662 178 182" style="left:0;bottom:0;width:178px;height:182px"><path fill-rule="evenodd" fill="var(--ring-p)" d="M2.23 900.95A121.44 132.67 109.54 1 0 83.48 672.05A121.44 132.67 109.54 1 0 2.23 900.95ZM76.41 832.07A48.43 66.61 27.64 1 0 -9.4 787.14A48.43 66.61 27.64 1 0 76.41 832.07Z"/></svg>
+    <svg class="r-g" viewBox="0 0 146 240" style="left:0;top:0;width:146px;height:240px"><path fill-rule="evenodd" fill="var(--ring-g)" d="M-150.4 92a144.5 144.5 0 1 0 289 0a144.5 144.5 0 1 0 -289 0ZM-109 84.4a80 80 0 1 0 160 0a80 80 0 1 0 -160 0Z"/></svg>
+    <svg class="r-y" viewBox="0 0 220 220" style="right:6px;top:246px;width:196px;height:196px"><path fill-rule="evenodd" fill="var(--ring-y)" d="M2 110a108 108 0 1 0 216 0a108 108 0 1 0 -216 0ZM63 114a47 47 0 1 0 94 0a47 47 0 1 0 -94 0Z"/></svg>
+    <svg class="r-p" viewBox="0 662 178 182" style="left:0;bottom:0;width:178px;height:182px"><path fill-rule="evenodd" fill="var(--ring-p)" d="M-84 787a127 127 0 1 0 254 0a127 127 0 1 0 -254 0ZM-23.5 809.6a57 57 0 1 0 114 0a57 57 0 1 0 -114 0Z"/></svg>
   </div>
   <div class="top" id="top"></div>
   <div class="vbar" id="vbar" role="group" hidden></div>
@@ -892,7 +914,7 @@ V.route=()=>{const d=doneL().length,t=mods().length,fin=d===t;
 V.help=()=>({nav:'help',top:{},html:'<h1 tabindex="-1" style="margin-top:6px">'+T('¿Necesitas ayuda?')+'</h1><p class="lead">'+T('Respuestas rápidas.')+'</p>'+FAQ.map(f=>'<details><summary>'+E(T(f[0]))+'</summary><div>'+E(T(f[1]))+'</div></details>').join('')+'<div class="card hl"><b>'+T('Pregunta a tu supervisor')+'</b><br><span class="lead">'+T('Él puede ayudarte con la app en tu puesto.')+'</span></div><h2>'+T('Opciones de prueba')+'</h2><button class="mod" data-a="offline" role="switch" aria-checked="'+S.offline+'"><span class="ic">'+ic('off')+'</span><span class="tx"><b>'+T('Simular que no hay señal')+'</b><small>'+(S.offline?T('Activado'):T('Desactivado'))+'</small></span></button><button class="mod" data-a="reset"><span class="ic">'+ic('prev')+'</span><span class="tx"><b>'+T('Reiniciar la prueba')+'</b><small>'+T('Vuelve al inicio')+'</small></span></button>'});
 
 /* ===== Render ===== */
-function render(opts){opts=opts||{};if(!opts.keepFocus&&!VOICE.on&&VOICE.state!=='idle')vstop();const v=V[S.screen]();$('app').dataset.deco=v.deco||'mini';applyLook();topbar(v.top);navbar(v.nav);foot(v.foot);
+function render(opts){opts=opts||{};if(!opts.keepFocus&&!VOICE.on&&VOICE.state!=='idle')vstop();const v=V[S.screen]();$('app').dataset.deco=v.deco||'mini';{const sc={docs:'red',help:'red',route:'yellow',mods:'green',step:'green',quiz:'green',done:'green',blocked:'green'}[S.screen];if(sc)$('app').dataset.sec=sc;else delete $('app').dataset.sec}applyLook();topbar(v.top);navbar(v.nav);foot(v.foot);
  const vw=$('view');const keep=opts.keepFocus?vw.scrollTop:0;vw.innerHTML=v.html;vw.scrollTop=keep;
  if(!opts.keepFocus){const h=vw.querySelector('h1');if(h){h.setAttribute('tabindex','-1');setTimeout(()=>{try{h.focus({preventScroll:true})}catch(e){}},30)}}
  document.title='Pro Fruit · '+(S.screen);if(!opts.keepFocus)log('ver');vafter(opts)}

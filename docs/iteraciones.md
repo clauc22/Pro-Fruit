@@ -33,6 +33,8 @@ Los resultados de cada prueba están en [resultados.md](resultados.md).
 
 - **16-12-2026, ajustes de interfaz:** fondo de círculos redibujado según la nueva referencia, sin deformarlo; se eliminó el botón «Usar RUT de prueba»; la voz guiada se activa desde el parlante y muestra recién ahí los botones de reproducción y velocidad, sin lectura automática; tipografía Roboto (Material Design 3).
 
+- **16-12-2026, color y jerarquía:** zona superior fija con color por sección (rojo, amarillo, verde); negrita solo en títulos; números de bienvenida en círculo rojo; «O» amarilla del fondo completa.
+
 ## Propuestas para la implementación 2027
 
 - Definir con los supervisores los momentos de uso, con preferencia antes del turno.
