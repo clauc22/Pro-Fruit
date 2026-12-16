@@ -6,9 +6,8 @@ La app ya sabe reproducir audios pregrabados. Si no hay audio para una frase, us
 
 1. Agrega la voz **Danna** (ID `fQliGXtt7iUiCv49UhpV`) a tu cuenta, en «Mis voces» de ElevenLabs.
 2. Crea una clave de API en ElevenLabs (Developers → API Keys). **No la pegues en el chat ni la subas al repositorio.**
-3. En una terminal, dentro de la carpeta del proyecto:
+3. En una terminal, dentro de la carpeta del proyecto (el script te pedirá la clave con la escritura oculta; también puedes definir `ELEVENLABS_API_KEY`):
    ```
-   export ELEVENLABS_API_KEY="tu_clave"      # Windows PowerShell: $env:ELEVENLABS_API_KEY="tu_clave"
    python3 tools/generar-audios.py es --prueba   # genera 3 frases para escuchar la voz
    python3 tools/generar-audios.py es            # genera todo el español
    ```

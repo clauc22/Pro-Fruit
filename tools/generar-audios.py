@@ -2,7 +2,7 @@
 """Genera con ElevenLabs los audios de la voz guiada (voz «Danna») a partir de tools/frases.json.
 
 Uso (en tu computador, con la clave solo en tu terminal; nunca en el repositorio):
-    export ELEVENLABS_API_KEY="tu_clave"          # Windows PowerShell:  $env:ELEVENLABS_API_KEY="tu_clave"
+    (opcional) export ELEVENLABS_API_KEY="tu_clave"   # si no la defines, el script te la pide con la escritura oculta
     python3 tools/generar-audios.py es            # solo español (lo recomendado para empezar)
     python3 tools/generar-audios.py es en fr      # varios idiomas
     python3 tools/generar-audios.py es --prueba   # solo 3 frases, para escuchar la voz antes de gastar créditos
@@ -44,7 +44,10 @@ def main():
     idiomas = args or ['es']
     clave = os.environ.get('ELEVENLABS_API_KEY', '').strip()
     if not clave:
-        sys.exit('Falta la variable ELEVENLABS_API_KEY (ver instrucciones al inicio de este archivo).')
+        import getpass
+        clave = getpass.getpass('Pega tu clave de ElevenLabs (no se ve al escribir) y presiona Enter: ').strip()
+    if not clave:
+        sys.exit('No se ingresó ninguna clave.')
     frases = json.loads((RAIZ / 'tools' / 'frases.json').read_text(encoding='utf-8'))
     ruta_idx = RAIZ / 'audio' / 'index.json'
     indice = json.loads(ruta_idx.read_text(encoding='utf-8')) if ruta_idx.exists() else {}
