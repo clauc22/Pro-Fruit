@@ -22,7 +22,13 @@ def pedir(texto, clave):
     url = 'https://api.elevenlabs.io/v1/text-to-speech/%s?output_format=%s' % (VOZ, FORMATO)
     cuerpo = json.dumps({
         'text': texto, 'model_id': MODELO,
-        'voice_settings': {'stability': 0.55, 'similarity_boost': 0.75, 'style': 0.0, 'use_speaker_boost': True},
+        'seed': int(os.environ.get('ELEVENLABS_SEED', '42')),   # misma semilla en todas las frases: tono más parejo
+        'voice_settings': {
+            'stability': float(os.environ.get('ELEVENLABS_STABILITY', '0.9')),   # más alto = más uniforme entre frases
+            'similarity_boost': float(os.environ.get('ELEVENLABS_SIMILARITY', '0.8')),
+            'style': 0.0, 'use_speaker_boost': True,
+            'speed': float(os.environ.get('ELEVENLABS_SPEED', '0.95')),
+        },
     }).encode('utf-8')
     req = urllib.request.Request(url, data=cuerpo, method='POST', headers={
         'xi-api-key': clave, 'Content-Type': 'application/json', 'Accept': 'audio/mpeg'})
