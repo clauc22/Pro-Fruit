@@ -35,9 +35,10 @@ El botón del altavoz, arriba a la derecha, activa la voz guiada. Desde ese mome
 - Lo que se escribe en el campo del RUT nunca se lee en voz alta.
 - Se recuerda en el navegador solo si la voz está activada y su velocidad. Algunos navegadores usan voces en línea, por lo que el texto de la pantalla podría procesarse fuera del dispositivo; el RUT no se envía.
 
-## Cambios del 16-12-2026 (segunda tanda)
+## Cambios del 16-12-2026 (segunda tanda, ajustada)
 
-- **Color por sección:** la zona de accesibilidad de arriba queda fija y cambia de color: rojo en Documentos y Ayuda, amarillo en Mi ruta y verde en Módulos (incluye pasos y preguntas). Hay versión para modo oscuro.
+- **Menú inferior:** la sección activa se pinta completa en rojo con texto blanco; las demás quedan en gris sobre fondo blanco. Se quitó la franja de color de la zona superior.
+- **Maqueta de teléfono:** en pantallas de computador (desde 600 px de ancho) el prototipo se muestra dentro de un celular, que se escala para caber en la ventana. En un celular real se ve a pantalla completa, sin marco.
 - **Pesos de texto:** la negrita queda solo en títulos; el resto pasa a regular o medio.
 - **Bienvenida:** los números 1, 2 y 3 van en círculo rojo con número blanco.
 - **Fondo:** la «O» amarilla se dibuja completa y los círculos usan formas circulares exactas.
